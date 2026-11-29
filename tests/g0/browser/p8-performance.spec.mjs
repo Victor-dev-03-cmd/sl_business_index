@@ -23,7 +23,7 @@ test('P8 public navigation and cold/warm browser measurements',async({page,brows
  for(const phase of ['cold-context','warm-reload']){
   const response=phase==='cold-context'?await page.goto('/about',{waitUntil:'load'}):await page.reload({waitUntil:'load'});
   expect(response?.status()).toBe(200);
-  await expect(page.locator('main[data-slbi-info-page="about"]')).toBeVisible();
+  await expect(page.locator('main[data-slbi-info-page="about"]:visible')).toBeVisible();
   await page.waitForTimeout(800);
   samples.push(await page.evaluate(phase=>{
    const n=performance.getEntriesByType('navigation')[0];

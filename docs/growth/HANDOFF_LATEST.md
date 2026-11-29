@@ -88,6 +88,15 @@ Owner explicitly confirms AI assistant may extract QR/OCR and compare/validate v
 ## BR-V2-06 main-target CI synchronization (2026-11-29)
 Prior head 8ad2233 showed 11/11 triggered checks PASS, but main-only foundation/build/browser checks not present after retargeting; do not call full CI passed. Added explicit reject-side AI/owner/reviewer denial and human approval permission regression test and pushed fresh main-target synchronize event. BR05 live code-only release verified at main 00198d1836dbf2e5900342c8be2bf8b0997f6d62, Vercel dpl_4RhhEMDc55VH4BkZ9btyB3JYfpJp READY www. BR07 starts stacked in parallel, no live DB/approval. Full main-target exact-head gate remains mandatory.
 
+## BR-V2-07 atomic approval isolated candidate (2026-11-29)
+BR06 prior 8ad2233 11 triggered checks PASS only, full main-target gate missing; synchronized new 426e057 with reject-side AI denial. Stacked BR07 branch feat/br-v2-07-atomic-approval on 426e057. Added human-only approval snapshot command with current revision/TIN/confirmation gates, approved public allowlist, Basic zero-cost company entitlement, vendor access, deterministic localized approval outbox and idempotent admin/request receipt; six unit groups and disposable SQL rollback/uniqueness fixture. No real database, actual email, vendor role changes, live approval or publication. BR06 must merge, BR07 retarget/reconcile then full exact-head CI. Remaining BR08–13 and live integration gates. BR-A01, actual role mapping/transaction/worker, key/retention/scan, rollback and physical QA still required.
+
+## BR-V2-07 main-target synchronization (2026-11-29)
+BR06 exact head 426e057 18/18 CI PASS including foundation/build/browser/P1; PR263 squash merged main 261c09d49de430da355fc9e6ac72d2a35c9f6c05. BR07 stacked head fb103b0 12/12 triggered checks PASS including isolated foundation SQL, not full main-target release verification. Reconcile main ancestry, retarget and push to trigger exact-head full checks. BR08–09 development can proceed stacked; no live database, subscription or branch changes. BR06 Vercel verification separate.
+
+## BR-V2-07 browser gate repair (2026-11-29)
+Exact head dbd6917 17/18 PASS; isolated atomic foundation and registration browser suite passed. Existing browser suite 52 PASS/1 prior skip/1 fail: P8 desktop About performance test strict selector collision during hidden-to-visible transition, same class as earlier focus test. Scope to visible About main only, retaining visibility/performance assertions and no production application change. Fresh exact-head CI mandatory. BR08/09 stacked abc1711 12/12 triggered checks PASS including foundation; full main release gate not run. Owner requests next phase only once CI passes; hold BR10 and production merges pending gates. Reconcile BR08/09 with repaired BR07 after verified merge.
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 
