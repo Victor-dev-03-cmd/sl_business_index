@@ -1,7 +1,7 @@
 name: BR-V2 isolated foundation
 on:
   pull_request:
-    branches: [main, feat/br-v2-05-identity-evidence]
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/business/br-v2-foundation.test.mjs tests/business/br-v2-evidence.test.mjs tests/business/br-v2-private-storage.test.mjs tests/business/br-v2-evidence-access.test.mjs tests/business/br-v2-identity-security.test.mjs tests/business/br-v2-hybrid-verification.test.mjs tests/business/br-v2-verification-workflow.test.mjs
+      - run: node --test tests/business/br-v2-foundation.test.mjs tests/business/br-v2-evidence.test.mjs tests/business/br-v2-private-storage.test.mjs tests/business/br-v2-evidence-access.test.mjs tests/business/br-v2-identity-security.test.mjs tests/business/br-v2-hybrid-verification.test.mjs tests/business/br-v2-verification-workflow.test.mjs tests/business/br-v2-admin-decision.test.mjs
       - run: psql -h localhost -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/business/br-v2-foundation-fixture.sql
         env:
           PGPASSWORD: fixture
