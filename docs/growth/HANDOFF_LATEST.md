@@ -73,6 +73,9 @@ Prior 75a91003 exact head 18/18 workflows PASS. Added server-only AES-256-GCM en
 ## BR-V2-05 TIN owner policy amendment (2026-11-29)
 Prior head befbd65bd9ae393d1a3dfa5132e7405def70a11d 18/18 workflows PASS. Owner approves optional TIN number before 2027-04-01 00:00 Asia/Colombo, mandatory for new submissions at/after that instant (UTC 2027-03-31 18:30). Applies registered and individual; existing approved listings untouched. Original trusted submission timestamp retained on retries and later review, no client clock or draft creation date. IRD notice SEC/PN/IT/2026/06 dated 2026-11-05 defers certificate submission for eight specified transactions, not general tax-registration obligations; SLBI policy is independent, requires number not verified certificate. Localized preview informational text only, no real TIN collection or enforcement connected. Replaced unresolved TIN contract with date schedule and boundary tests; final exact-head CI required. BR-A01, actual upload/scan, key custody/retention/authorization/audit remain live activation blockers. BR06 start separately isolated.
 
+## BR-V2-05 TIN amendment browser gate repair (2026-11-29)
+Exact head 0ca5d6a: 18/19 workflows PASS. Registration browser suite PASS; existing suite 52 PASS, 1 prior skip, 1 Android focus test strict-mode locator collision (hidden duplicate About main during transition). Changed readiness locator to visible main only; focus assertions unchanged, no skip/bypass or production app change. Fresh exact-head CI required before merge.
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 
