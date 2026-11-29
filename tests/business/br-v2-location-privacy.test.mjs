@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {areaDisclosure,physicalDisclosure} from '../../lib/registration/v2-location-privacy.ts';
+import {emptyArea} from '../../lib/registration/v2-location-types.ts';
+import {manualCandidate,confirmCandidate} from '../../lib/registration/v2-location.ts';
+const a={...emptyArea(),acknowledged:true};
+const hidden={address:'PRIVATE',lat:9.66,lng:80.01,pin:{lat:9.66,lng:80.01},owner:'PRIVATE'};
+test('home output contains district only, even with injected fields',()=>assert.deepEqual(areaDisclosure('home',{...a,...hidden,province:'Northern',district:'Jaffna',locality:'Example'}),{kind:'home',district:'Jaffna'}));
+test('online and service output never include private fields',()=>{assert.deepEqual(areaDisclosure('online',{...a,...hidden}),{kind:'online'});assert.deepEqual(areaDisclosure('service',{...a,...hidden,coverage:['Jaffna','Colombo']}),{kind:'service',districts:['Colombo','Jaffna']});});
+test('unconfirmed or invalid coverage fails closed',()=>{assert.equal(areaDisclosure('online',emptyArea()),null);assert.equal(areaDisclosure('service',{...a,coverage:['Unknown']}),null);});
+test('physical disclosure requires explicit consent and confirmed address',()=>{const f={province:'Northern',district:'Jaffna',locality:'Jaffna',address:'Example shop, Main Road, Jaffna'},p=manualCandidate(9.66,80.01);assert.equal(physicalDisclosure(f,p,true),null);assert.equal(physicalDisclosure(f,confirmCandidate(p),false),null);assert.deepEqual(physicalDisclosure({...f,owner:'PRIVATE'},confirmCandidate(p),true),{kind:'physical',district:'Jaffna',locality:'Jaffna',address:f.address,lat:9.66,lng:80.01});});

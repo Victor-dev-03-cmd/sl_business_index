@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic';
 import {requestPreciseLocation} from '@/lib/location/precise-geolocation';
 import {gpsCandidate,manualCandidate,confirmCandidate,type Pin} from '@/lib/registration/v2-location';
 import {PROVINCES,districtsFor,addressArea,invalidateConfirmation,validateAddress,type AddressFields} from '@/lib/registration/v2-address';
+import {physicalDisclosure} from '@/lib/registration/v2-location-privacy';
+const disclosureLabels={en:'I agree that this sample business address and pin would be public after approval.',ta:'அனுமதிக்குப் பிறகு இந்த மாதிரி வணிக முகவரியும் வரைபட இடமும் பொதுவாகக் காட்டப்படலாம் என்பதை ஏற்கிறேன்.',si:'අනුමැතියෙන් පසු මෙම ආදර්ශ ව්‍යාපාර ලිපිනය හා සිතියම් සලකුණ පොදු විය හැකි බව පිළිගනිමි.'};
 const addressLabels={
  en:{province:'Province',district:'District',locality:'Town / village / city',address:'Sample physical address',choose:'Select',hint:'Enter fictional business details only. Locality is entered manually, not verified by a geocoder.',invalid:'Choose a matching province and district, enter a readable town and physical address, and confirm the pin.',valid:'Sample address and pin confirmed',edit:'Changing any address field requires confirmation again.'},
  ta:{province:'மாகாணம்',district:'மாவட்டம்',locality:'நகரம் / கிராமம்',address:'மாதிரி வணிக முகவரி',choose:'தேர்வு செய்க',hint:'கற்பனையான வணிக விவரங்களை மட்டும் உள்ளிடுக. இடப்பெயர் கைமுறையாக உள்ளிடப்படுகிறது; இது சரிபார்க்கப்பட்ட முகவரி அல்ல.',invalid:'சரியான மாகாணம், மாவட்டம், நகரம் மற்றும் முகவரியை உள்ளிட்டு வரைபட இடத்தை உறுதிசெய்க.',valid:'மாதிரி முகவரியும் இடமும் உறுதிசெய்யப்பட்டன',edit:'முகவரியை மாற்றினால் மீண்டும் உறுதிசெய்ய வேண்டும்.'},
@@ -21,15 +23,16 @@ export default function LocationPinPreview({lang,onValidChange}:{lang:keyof type
  const t=labels[lang], [opened,setOpened]=useState(false),[pin,setPin]=useState<Pin|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<'error'|'invalid'|null>(null);
  const at=addressLabels[lang];
  const [fields,setFields]=useState<AddressFields>({province:'',district:'',locality:'',address:''});
- const valid=validateAddress(fields,pin)===null;
+ const [consent,setConsent]=useState(false);
+ const valid=physicalDisclosure(fields,pin,consent)!==null;
  const canConfirm=pin!==null&&validateAddress(fields,confirmCandidate(pin))===null;
  useEffect(()=>{onValidChange(valid);},[valid,onValidChange]);
- function edit(patch:Partial<AddressFields>){setFields(old=>({...old,...patch}));setPin(old=>invalidateConfirmation(old));}
+ function edit(patch:Partial<AddressFields>){setConsent(false);setFields(old=>({...old,...patch}));setPin(old=>invalidateConfirmation(old));}
  const controller=useRef<AbortController|null>(null);
  useEffect(()=>()=>controller.current?.abort(),[]);
  function cancel(){controller.current?.abort();controller.current=null;setBusy(false);}
- function manual(lat:number,lng:number){cancel();try{setPin(manualCandidate(lat,lng));setError(null);}catch{setPin(null);setError('invalid');}}
- async function gps(){cancel();const c=new AbortController();controller.current=c;setBusy(true);setError(null);setPin(null);try{const fix=await requestPreciseLocation({signal:c.signal});if(controller.current!==c||c.signal.aborted)return;setPin(gpsCandidate(fix));}catch{if(controller.current===c&&!c.signal.aborted)setError('error');}finally{if(controller.current===c){controller.current=null;setBusy(false);}}}
+ function manual(lat:number,lng:number){setConsent(false);cancel();try{setPin(manualCandidate(lat,lng));setError(null);}catch{setPin(null);setError('invalid');}}
+ async function gps(){setConsent(false);cancel();const c=new AbortController();controller.current=c;setBusy(true);setError(null);setPin(null);try{const fix=await requestPreciseLocation({signal:c.signal});if(controller.current!==c||c.signal.aborted)return;setPin(gpsCandidate(fix));}catch{if(controller.current===c&&!c.signal.aborted)setError('error');}finally{if(controller.current===c){controller.current=null;setBusy(false);}}}
  return <div className="space-y-3 rounded-lg border border-neutral-200 p-4">
  <p className="text-sm">{at.hint}</p>
  <div className="grid gap-3 sm:grid-cols-2">
@@ -43,10 +46,11 @@ export default function LocationPinPreview({lang,onValidChange}:{lang:keyof type
  <p role="status" className="text-sm">{valid?at.valid:at.invalid}</p>
  <p className="text-sm">{t.help}</p><p className="text-xs text-neutral-600">{t.privacy}</p>
  {!opened?<button type="button" className={button} onClick={()=>setOpened(true)}>{t.open}</button>:<>
- <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={button} onClick={()=>void gps()}>{busy?t.busy:t.gps}</button><button type="button" className={button} onClick={()=>{cancel();setPin(null);setError(null);}}>{t.clear}</button></div>
+ <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={button} onClick={()=>void gps()}>{busy?t.busy:t.gps}</button><button type="button" className={button} onClick={()=>{cancel();setConsent(false);setPin(null);setError(null);}}>{t.clear}</button></div>
  <Map centerLat={pin?.lat??7.8731} centerLng={pin?.lng??80.7718} zoom={pin?16:7} height="320px" tileProvider="osm" showUserLocation={false} enableClustering={false} draggableMarker={pin!==null} onMapClick={manual} onMarkerDragEnd={manual}/>
  {error&&<p role="alert" className="text-sm text-red-700">{t[error]}</p>}
  <p role="status" className="text-sm">{pin?(pin.confirmed?t.ready:t.pending):t.empty}</p>
+ {pin?.confirmed&&<label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1 accent-orange-600"/>{disclosureLabels[lang]}</label>}
  {pin&&<p className="text-xs tabular-nums">{pin.lat.toFixed(6)}, {pin.lng.toFixed(6)}{pin.accuracyMeters!==null?' · ±'+Math.round(pin.accuracyMeters)+' m':''}</p>}
  <button type="button" className={button+' bg-neutral-900 text-white'} disabled={!canConfirm||!pin||pin.confirmed||busy} onClick={()=>{if(pin)setPin(confirmCandidate(pin));}}>{t.confirm}</button>
  </>}
