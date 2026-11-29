@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {preparePrivateObject,publicEvidenceSummary} from '../../lib/registration/v2-private-storage.ts';
+const owner='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002';
+const draft={owner,id,status:'draft',kind:'registered'};
+const png=Uint8Array.from([137,80,78,71,13,10,26,10,0]);
+const create=(actor=owner,d=draft,kind='br_certificate')=>preparePrivateObject(actor,d,kind,'image/png',png);
+test('opaque random key and quarantine metadata; no path from user identifiers',()=>{const a=create(),b=create();assert.match(a.objectKey,/^[0-9a-f-]{36}$/);assert.notEqual(a.objectKey,b.objectKey);assert.equal(a.state,'quarantined');assert.equal(a.ownerId,owner);assert.equal(a.draftId,id);assert.deepEqual(Object.keys(a).sort(),['draftId','kind','mime','objectKey','ownerId','size','state']);});
+test('reject anonymous, cross owner, submitted, malformed scope and incompatible evidence',()=>{assert.throws(()=>create(null));assert.throws(()=>create(id));assert.throws(()=>create(owner,{...draft,status:'submitted'}));assert.throws(()=>create(owner,{...draft,id:'../other'}));assert.throws(()=>create(owner,draft,'nic_image'));assert.throws(()=>create(owner,{...draft,kind:'individual'},'br_certificate'));});
+test('individual NIC and optional photo are quarantined independently',()=>{const d={...draft,kind:'individual'};assert.equal(create(owner,d,'nic_image').kind,'nic_image');assert.equal(create(owner,d,'personal_photo').kind,'personal_photo');});
+test('public evidence summary contains no private storage fields',()=>assert.deepEqual(publicEvidenceSummary(),{identityEvidence:'not_public'}));
