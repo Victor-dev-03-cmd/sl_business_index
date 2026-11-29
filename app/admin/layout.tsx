@@ -332,7 +332,7 @@ export default function AdminLayout({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto pb-16 md:pb-0">{children}</main>
+        <main className="flex-1 overflow-y-auto pb-16 md:pb-0"><div key={user?.id||'guest'}>{children}</div></main>
       </div>
 
       {/* ── Mobile Bottom Quick-Nav Bar (md:hidden) ───────────────────────── */}
