@@ -1,0 +1,177 @@
+{
+  "schema": "slbi-di02-v1",
+  "reviewed_on": "2026-11-29",
+  "scope": "Public official reference metadata only, not image corpus or verification results",
+  "sources": [
+    {
+      "id": "DRP-NIC-FAQ",
+      "issuer": "Department for Registration of Persons",
+      "family": "NIC",
+      "region": "national",
+      "url": "https://drp.gov.lk/en/faq.php",
+      "evidence": "official_html_reviewed",
+      "verification": "institutional_permission_required",
+      "notes": "Old and newer 12-digit NIC versions recognized by issuer; actual version-specific specimen and language coverage unestablished. No example numbers retained.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "DRP-NIC-LOOKUP",
+      "issuer": "Department for Registration of Persons",
+      "family": "NIC",
+      "region": "national",
+      "url": "https://drp.gov.lk/en/nicverification.php",
+      "evidence": "official_html_reviewed",
+      "verification": "institutional_permission_required",
+      "notes": "Registered organizations and individual consent required; unavailable records need authority confirmation; no public automated access established.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "DRP-HISTORY",
+      "issuer": "Department for Registration of Persons",
+      "family": "NIC",
+      "region": "national",
+      "url": "https://drp.gov.lk/en/history.php",
+      "evidence": "official_search_reference",
+      "verification": "institutional_permission_required",
+      "notes": "Issuer timeline identifies smart-card issuance in 2017; exact layout and version coverage still unverified.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "DRC-INCORPORATION",
+      "issuer": "Department of the Registrar of Companies",
+      "family": "BR_CORPORATE",
+      "region": "national",
+      "url": "https://drc.gov.lk/en/?p=4036",
+      "evidence": "official_html_reviewed",
+      "verification": "official_qr_manual",
+      "notes": "New incorporation certificates issued electronically; issuer documents QR/link validation. Do not generalize to historical or provincial certificates. No QR payload or automated lookup authorized.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "IRD-E-SERVICES",
+      "issuer": "Inland Revenue Department",
+      "family": "TIN",
+      "region": "national",
+      "url": "https://www.ird.gov.lk/en/eservices/sitepages/access%20to%20e-services.aspx?menuid=1803",
+      "evidence": "official_html_reviewed",
+      "verification": "official_portal_manual",
+      "notes": "Official authenticity checks for registration and certificates; no assumption of public API, universal QR support or training rights.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "IRD-TIN-ISSUANCE",
+      "issuer": "Inland Revenue Department",
+      "family": "TIN",
+      "region": "national",
+      "url": "https://www.ird.gov.lk/en/unit%20and%20services/sitepages/customer%20service_promotion%20units.aspx",
+      "evidence": "official_search_reference",
+      "verification": "official_portal_manual",
+      "notes": "Issuer lists issuance of TIN and duplicate TIN certificate; specimen and version inventory pending.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "WP-BNR",
+      "issuer": "Western Province Business Names Registrar",
+      "family": "BR_PROVINCIAL",
+      "region": "Western",
+      "url": "https://bnr.wp.gov.lk/sin/?page_id=2624&lang=en",
+      "evidence": "official_html_reviewed",
+      "verification": "issuing_authority_manual",
+      "notes": "Individual and joint business registration and certified copies; identity copy is supporting evidence, not the certificate. QR not established.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "CP-BNR",
+      "issuer": "Central Province Trade Commerce and Tourism Department",
+      "family": "BR_PROVINCIAL",
+      "region": "Central",
+      "url": "https://tourism.cp.gov.lk/en/tourism-business-registration",
+      "evidence": "official_html_reviewed",
+      "verification": "issuing_authority_manual",
+      "notes": "Individual/firm certificate categories; historical and divisional secretariat issuing arrangements require version coverage. QR not established.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "NP-BNR-STATUTE",
+      "issuer": "Northern Provincial Council",
+      "family": "BR_PROVINCIAL",
+      "region": "Northern",
+      "url": "https://np.gov.lk/pdf/Statutes/Ravenue/2111-39_E.pdf",
+      "evidence": "official_pdf_text_and_page_reviewed",
+      "verification": "issuing_authority_manual",
+      "notes": "Gazette 2019-02-20 p2A, statutory registrar reference; operational access and specimen rights not established.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    },
+    {
+      "id": "SP-BNR-GAZETTE",
+      "issuer": "Southern Provincial Council",
+      "family": "BR_PROVINCIAL",
+      "region": "Southern",
+      "url": "https://documents.gov.lk/view/extra-gazettes/2019/10/2143-58_E.pdf",
+      "evidence": "official_pdf_text_only",
+      "verification": "issuing_authority_manual",
+      "notes": "Gazette text 2019-10-04 indicates individual/firm certificate categories. Page screenshot failed; visual confirmation pending; do not copy specimen layout.",
+      "reviewed_on": "2026-11-29",
+      "training_permission": "not_established",
+      "specimen_count": 0,
+      "automatic_lookup_authorized": false
+    }
+  ],
+  "unresolved_provinces": [
+    "Eastern",
+    "North Western",
+    "North Central",
+    "Uva",
+    "Sabaragamuwa"
+  ],
+  "required_document_families": [
+    "NIC",
+    "BR_CORPORATE",
+    "BR_PROVINCIAL",
+    "TIN"
+  ],
+  "target_languages": [
+    "en",
+    "ta",
+    "si"
+  ],
+  "target_nic_versions": [
+    "legacy",
+    "newer"
+  ],
+  "actual_document_count": 0,
+  "policy": {
+    "training_rights_separate_from_public_access": true,
+    "personal_documents_require_separate_approved_lawful_basis": true,
+    "live_registry_access_disabled": true,
+    "ai_final_approval": false,
+    "unknown_manual_review": true
+  }
+}
