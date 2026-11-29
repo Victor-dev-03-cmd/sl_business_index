@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 test('global focus contract keeps a single thin visible outline in light and dark modes',async({page})=>{
  await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await page.goto('/about');
- await page.locator('main[data-slbi-info-page="about"]').waitFor();
+ await page.locator('main[data-slbi-info-page="about"]:visible').waitFor();
  await page.evaluate(()=>{
   const host=document.createElement('div');
   host.id='p8-focus-fixture';
