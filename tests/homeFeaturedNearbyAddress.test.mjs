@@ -5,6 +5,7 @@ const read = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"
 const home = read("app/HomePageClient.tsx");
 const nextConfig = read("next.config.ts");
 const serverHome = read("app/page.tsx");
+const publicCache = read("lib/discovery/public-cache.ts");
 const nearby = read("app/nearby/NearbyExplorer.tsx");
 const map = read("components/LeafletMap.tsx");
 const card = read("app/components/BusinessCard.tsx");
@@ -27,8 +28,11 @@ test("featured photos do not eager-load offscreen portraits or double-animate sc
   assert.match(nextConfig, /imageSizes: \[16, 32, 48, 64, 96, 128, 256, 384, 512\]/);
 });
 test("the featured server and client share detailed address fields", () => {
-  for (const source of [home, serverHome])
-    assert.match(source, /address, detailed_address, city, image_url/);
+  assert.match(serverHome, /import\s*\{[^}]*getPublicFeatured[^}]*\}\s*from\s*['"]@\/lib\/discovery\/public-cache['"]/);
+  assert.match(serverHome, /queryKey:\s*\[['"]featured-businesses-home['"]\]\s*,\s*queryFn:\s*getPublicFeatured/);
+  assert.match(home, /queryKey:\s*\[['"]featured-businesses-home['"]\]/);
+  for (const source of [home, publicCache])
+    assert.match(source, /address,\s*detailed_address,\s*city,\s*image_url/);
 });
 test("nearby search keeps v2 fallback with new invoker-secured address fields", () => {
   assert.match(nearby, /get_nearby_businesses_v3/);

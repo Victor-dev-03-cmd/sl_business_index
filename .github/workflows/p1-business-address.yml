@@ -8,6 +8,8 @@ on:
       - 'lib/businessLocation.ts'
       - 'lib/businessPinFallback.ts'
       - 'tests/businessPinFallback.test.mjs'
+      - 'tests/business/br-v2-plans.test.mjs'
+      - 'lib/registration/v2-plans.ts'
       - 'components/AddressAutocomplete.tsx'
       - 'app/register-business/**'
       - 'app/vendor/my-businesses/**'
@@ -30,4 +32,4 @@ jobs:
         with:
           node-version: '24'
       - name: Address, coordinate, owner edit and map display regression tests
-        run: node --test tests/businessLocationValidation.test.mjs tests/homeFeaturedNearbyAddress.test.mjs tests/businessPinFallback.test.mjs
+        run: node --test tests/businessLocationValidation.test.mjs tests/homeFeaturedNearbyAddress.test.mjs tests/businessPinFallback.test.mjs tests/business/br-v2-plans.test.mjs

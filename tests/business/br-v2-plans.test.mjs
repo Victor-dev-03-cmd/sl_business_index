@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { PLANS, quote } from '../../lib/registration/v2-plans.ts';
+assert.deepEqual(PLANS.map(p=>p.monthly),[0,3500,12500]);
+assert.equal(quote('Plus',true,3).price,42000);
+assert.equal(quote('Pro',true,100).price,150000);
+assert.equal(quote('Basic',true,0).price,0);
+assert.equal(quote('Basic',false,1).allowed,false);
+assert.equal(quote('Plus',false,3).locations,4);
+assert.equal(quote('Plus',false,4).allowed,false);
+assert.equal(quote('Plus',false,4).recommended,'Pro');
+assert.equal(quote('Pro',false,100000).allowed,true);
+assert.throws(()=>quote('Plus',false,-1));
+assert.throws(()=>quote('Plus',false,1.5));
+console.log('BR-V2 pricing and branch quote contract passed');
