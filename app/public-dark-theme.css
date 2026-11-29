@@ -1557,7 +1557,7 @@ html[data-slbi-theme="dark"] .bg-white\/80{background-color:rgba(34,34,34,0.8)!i
       radial-gradient(ellipse 80% 50% at 0% 12%,rgba(33,25,18,0.34),transparent 78%),
       linear-gradient(155deg,#211912 0%,#211912 55%,#211912 100%)!important;}
 html[data-slbi-theme="dark"] .slbi-home-search-surface{border-color:rgba(56,56,56,0.26)!important;background:linear-gradient(136deg,rgba(34,34,34,0.12),rgba(48,35,26,0.08))!important;}
-html[data-slbi-theme="dark"] .slbi-hero-search-form:focus-within{box-shadow:0 0 0 2px rgba(0,0,0,.36),0 8px 25px rgba(0,0,0,.12)!important;}
+html[data-slbi-theme="dark"] .slbi-hero-search-form:focus-within{outline:1px solid var(--slbi-focus-color)!important;outline-offset:-1px!important;box-shadow:none!important;}
 html[data-slbi-theme="dark"] .slbi-hero-search-button{background:#211912!important;box-shadow:0 3px 13px rgba(0,0,0,.19)!important;}
 html[data-slbi-theme="dark"] .slbi-home-search-hint{color:#F5F5F5!important;}
 }
