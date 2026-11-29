@@ -97,7 +97,7 @@ export default function VendorLayout({children}:{children:React.ReactNode}){
   const navLink=(item:NavItem,compact=false,mobile=false)=><Link
     key={item.href}
     ref={mobile&&item.href==='/vendor/dashboard'?mobileFirst:undefined}
-    href={item.href}
+    href={item.href} prefetch={false}
     onClick={()=>mobile&&setMobileOpen(false)}
     title={compact?item.name:undefined}
     aria-label={compact?item.name:undefined}
@@ -136,7 +136,7 @@ export default function VendorLayout({children}:{children:React.ReactNode}){
       </button>
       {expanded&&<div id={panelId} data-testid={mobile?'vendor-marketing-apps-mobile':'vendor-marketing-apps-desktop'}
         className="ml-3 space-y-0.5 border-l border-[#F4CEAF] pl-2.5">
-        <Link href="/vendor/marketing" onClick={()=>mobile&&setMobileOpen(false)}
+        <Link href="/vendor/marketing" prefetch={false} onClick={()=>mobile&&setMobileOpen(false)}
           aria-current={pathname==='/vendor/marketing'?'page':undefined}
           className={'mb-1 flex min-h-9 items-center gap-2 rounded-lg px-2 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-[#FF7900] '+(mobile?'min-h-11 ':'')+(pathname==='/vendor/marketing'?'bg-[#FFF0E5] text-[#A94C00]':'text-[#AE5A20] hover:bg-[#FFF5ED]')}>
           <IconsaxIcon name="category" size={16} variant="bulk"/> All 12 apps
@@ -173,7 +173,7 @@ export default function VendorLayout({children}:{children:React.ReactNode}){
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ECECF0] text-[#34343A] lg:hidden">
           <IconsaxIcon name="menu" variant="bulk" size={21}/>
         </button>
-        <Link href="/vendor/dashboard" aria-label="SL Business Index owner portal overview" className="flex min-w-0 shrink-0 items-center gap-2.5">
+        <Link href="/vendor/dashboard" prefetch={false} aria-label="SL Business Index owner portal overview" className="flex min-w-0 shrink-0 items-center gap-2.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#19191B]"><img src="/slbi-mark.svg" alt="" className="h-8 w-8"/></span>
           <span className="hidden flex-col sm:flex">
             <span className="text-[12px] font-semibold tracking-tight text-[#171719]">SL Business Index</span>
@@ -182,7 +182,7 @@ export default function VendorLayout({children}:{children:React.ReactNode}){
         </Link>
         {/* Real flex sizing, never absolute centered nav: no collision at 1024–1920px. */}
         <nav aria-label="Vendor primary navigation" className="ml-4 hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
-          {mainNav.map(item=><Link key={item.href} href={item.href} aria-current={active(item.href)?'page':undefined}
+          {mainNav.map(item=><Link key={item.href} href={item.href} prefetch={false} aria-current={active(item.href)?'page':undefined}
             className={'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-[12px] font-medium transition-colors '+(active(item.href)?'bg-[#FFF0E5] text-[#A94C00]':'text-[#67676F] hover:bg-[#F7F7F9] hover:text-[#202024]')}>
             <IconsaxIcon name={item.icon} size={18} variant="bulk"/>{item.name}
           </Link>)}
@@ -232,7 +232,7 @@ export default function VendorLayout({children}:{children:React.ReactNode}){
       </div>}
 
       <main id="vendor-main" aria-label={currentPage+' workspace'} className="vendor-content min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto bg-white px-3 py-5 sm:px-6 sm:py-7 xl:px-8">
-        <div className="mx-auto w-full max-w-[1640px]">{children}</div>
+        <div className="mx-auto w-full max-w-[1640px]"><div key={user?.id||'guest'}>{children}</div></div>
       </main>
     </div>
     <Toaster id="vendor-portal" position="top-right" offset={90} duration={4300} visibleToasts={2} closeButton

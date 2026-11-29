@@ -120,11 +120,16 @@ export default function VendorBillingPage() {
         return;
       }
       setSignedIn(true);
-      const [planRes, subRes, ownedRes] = await Promise.all([
+      const [planRes, subRes, ownedRes, requestRes, settingsRes] = await Promise.all([
         supabase.from('subscription_plans').select('*').eq('is_active', true).order('price_monthly', { ascending: true }),
         supabase.from('subscriptions').select('id,user_id,plan_name,price,billing_cycle,status,renews_at,created_at')
           .eq('user_id', user.id).order('created_at', { ascending: false }),
         supabase.from('businesses').select('id').eq('owner_id', user.id),
+        billingV2Enabled ? supabase.from('billing_requests')
+          .select('id,plan_name,billing_cycle,quoted_lkr,status,created_at')
+          .eq('user_id',user.id).order('created_at',{ascending:false}).limit(10)
+          : Promise.resolve({data:[],error:null}),
+        supabase.from('app_settings').select('value').eq('key','advanced_feature_definitions').maybeSingle(),
       ]);
       if (planRes.error) throw planRes.error;
       if (subRes.error) throw subRes.error;
@@ -152,10 +157,7 @@ export default function VendorBillingPage() {
       if (invoiceRes.error) throw invoiceRes.error;
       setInvoices((invoiceRes.data || []) as Invoice[]);
       if (billingV2Enabled) {
-        const { data: requestsData, error: requestsError } = await supabase
-          .from('billing_requests')
-          .select('id,plan_name,billing_cycle,quoted_lkr,status,created_at')
-          .eq('user_id', user.id).order('created_at', { ascending: false }).limit(10);
+        const {data:requestsData,error:requestsError}=requestRes;
         if (requestsError) {
           console.warn('Billing request tracker unavailable', requestsError);
           setBillingRequests([]);
@@ -171,8 +173,7 @@ export default function VendorBillingPage() {
       }
 
       // Older sites may not have dynamic feature definitions; plans remain usable.
-      const { data: featureSettings } = await supabase.from('app_settings').select('value')
-        .eq('key', 'advanced_feature_definitions').maybeSingle();
+      const {data:featureSettings}=settingsRes;
       setDefinitions(Array.isArray(featureSettings?.value)
         ? (featureSettings.value as FeatureDefinition[]).filter(f => typeof f?.id === 'string' && typeof f?.label === 'string')
         : []);

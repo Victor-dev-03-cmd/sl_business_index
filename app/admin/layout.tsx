@@ -125,7 +125,7 @@ export default function AdminLayout({
             return (
               <Link
                 key={item.name}
-                href={item.href}
+                href={item.href} prefetch={false}
                 className={`flex items-center px-4 py-3 rounded transition-all duration-200 group relative ${
                   isActive
                     ? "bg-brand-dark text-white shadow-lg shadow-brand-dark/10"
@@ -217,7 +217,7 @@ export default function AdminLayout({
               return (
                 <Link
                   key={item.name}
-                  href={item.href}
+                  href={item.href} prefetch={false}
                   className={`flex items-center px-4 py-3 rounded transition-all duration-200 group relative ${
                     isActive
                       ? "bg-brand-dark text-white shadow-lg shadow-brand-dark/10"
@@ -332,7 +332,7 @@ export default function AdminLayout({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto pb-16 md:pb-0">{children}</main>
+        <main className="flex-1 overflow-y-auto pb-16 md:pb-0"><div key={user?.id||'guest'}>{children}</div></main>
       </div>
 
       {/* ── Mobile Bottom Quick-Nav Bar (md:hidden) ───────────────────────── */}
@@ -346,7 +346,7 @@ export default function AdminLayout({
           return (
             <Link
               key={item.name}
-              href={item.href}
+              href={item.href} prefetch={false}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors ${
                 isActive ? "text-brand-dark" : "text-gray-400"
               }`}

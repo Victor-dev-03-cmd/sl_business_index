@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
+import {useUser} from "@/lib/hooks/useUser";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
@@ -43,38 +44,14 @@ export default function AdminDashboard() {
   );
   const router = useRouter();
 
-  const checkAdmin = useCallback(async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      router.push("/login");
-      return;
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    if (!profile || !profile.role) {
-      router.push("/");
-      return;
-    }
-
-    const role = profile.role.toLowerCase();
-    if (role !== "admin" && role !== "ceo") {
-      router.push("/");
-    }
-  }, [router]);
-
-  useEffect(() => {
-    checkAdmin();
-  }, [checkAdmin]);
+  const {data:account,isLoading:identityLoading}=useUser();
+  const uid=account?.id;
+  const staff=Boolean(uid&&["admin","ceo"].includes(account?.role?.toLowerCase()||""));
+  useEffect(()=>{if(!identityLoading&&!staff)router.replace(uid?"/":"/login");},[identityLoading,staff,uid,router]);
 
   const { data: businesses = [], isLoading: loading } = useQuery({
-    queryKey: ["admin-businesses", filter],
+    queryKey: ["admin-businesses", uid, filter],
+    enabled: staff,
     queryFn: async () => {
       let query = supabase
         .from("businesses")
@@ -93,7 +70,8 @@ export default function AdminDashboard() {
   });
 
   const { data: featuredIds = [] } = useQuery({
-    queryKey: ["admin-featured-ids"],
+    queryKey: ["admin-featured-ids", uid],
+    enabled: staff,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("featured_listings")
@@ -112,6 +90,7 @@ export default function AdminDashboard() {
       businessId: string | number;
       isFeatured: boolean;
     }) => {
+      if(!staff)throw new Error("Admin access required");
       if (isFeatured) {
         // Remove from featured
         const { error } = await supabase
@@ -154,6 +133,7 @@ export default function AdminDashboard() {
       owner_id: string;
       status: "approved" | "rejected";
     }) => {
+      if(!staff)throw new Error("Admin access required");
       const { error } = await supabase
         .from("businesses")
         .update({ status })
@@ -172,25 +152,24 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-businesses"] });
       queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["featured-businesses-home"] });
     },
   });
 
   const { data: stats = { pending: 0, total: 0, pendingVerifications: 0 } } =
     useQuery({
-      queryKey: ["admin-stats"],
+      queryKey: ["admin-stats", uid],
+      enabled: staff,
       queryFn: async () => {
-        const { data: bizData } = await supabase
-          .from("businesses")
-          .select("status");
-
-        const { count: verifCount } = await supabase
-          .from("verifications")
-          .select("*", { count: "exact", head: true })
-          .eq("status", "pending");
-
-        const total = bizData?.length || 0;
-        const pendingCount =
-          bizData?.filter((b) => b.status === "pending").length || 0;
+        const [all,pending,verifications]=await Promise.all([
+          supabase.from("businesses").select("id",{count:"exact",head:true}),
+          supabase.from("businesses").select("id",{count:"exact",head:true}).eq("status","pending"),
+          supabase.from("verifications").select("id",{count:"exact",head:true}).eq("status","pending"),
+        ]);
+        if(all.error||pending.error||verifications.error)throw new Error("Unable to load dashboard statistics");
+        const total=all.count??0;
+        const pendingCount=pending.count??0;
+        const verifCount=verifications.count??0;
         return {
           pending: pendingCount,
           total,
@@ -215,6 +194,8 @@ export default function AdminDashboard() {
         (b.owner_name?.toLowerCase() || "").includes(search.toLowerCase()),
     );
   }, [businesses, search]);
+
+  if(identityLoading||!staff)return <div role="status" className="p-6 text-sm">Verifying dashboard access…</div>;
 
   return (
     <div className="min-h-full bg-gray-50/50 transition-colors overflow-hidden">
