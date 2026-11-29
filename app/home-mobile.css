@@ -48,7 +48,7 @@
     box-shadow:0 8px 25px rgba(0,0,0,.13);
     text-align:left;
   }
-  .slbi-hero-search-form:focus-within {box-shadow:0 0 0 2px rgba(233,197,137,.36),0 8px 25px rgba(0,0,0,.12);}
+  .slbi-hero-search-form:focus-within {outline:1px solid var(--slbi-focus-color);outline-offset:-1px;box-shadow:none;}
   /* Keep comfortable 44px+ touch targets while removing wasted height. */
   .slbi-home-hero .slbi-hero-search-form > div > div:first-child {padding-top:5px;padding-bottom:5px;}
   .slbi-home-hero .slbi-hero-search-form button[aria-label="Choose district or town"] {min-height:46px;}
