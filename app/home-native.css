@@ -368,7 +368,7 @@
   }
 
   .slbi-native-home :where(button,a):focus-visible {
-    outline:2px solid #26795B!important;outline-offset:2px!important;
+    outline:1px solid var(--slbi-focus-color)!important;outline-offset:-1px!important;
   }
 }
 @media (max-width:330px) {
