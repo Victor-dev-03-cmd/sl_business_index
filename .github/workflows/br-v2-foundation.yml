@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/business/br-v2-foundation.test.mjs
+      - run: node --test tests/business/br-v2-foundation.test.mjs tests/business/br-v2-evidence.test.mjs
       - run: psql -h localhost -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/business/br-v2-foundation-fixture.sql
         env:
           PGPASSWORD: fixture
