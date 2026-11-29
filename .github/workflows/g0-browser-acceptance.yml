@@ -6,6 +6,8 @@ on:
       - '.github/workflows/g0-browser-acceptance.yml'
       - 'tests/g0/browser/**'
       - 'lib/location/**'
+      - 'lib/registration/**'
+      - 'app/register-business/v2-preview/**'
       - 'app/nearby/**'
       - 'app/HomePageClient.tsx'
       - 'app/MobileHomeExperience.tsx'
@@ -16,11 +18,21 @@ jobs:
   browser-engines:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: existing
+            backend: https://example.supabase.co
+            config: tests/g0/browser/playwright.config.mjs
+          - suite: registration-v2
+            backend: http://127.0.0.1:3097
+            config: tests/g0/browser/playwright.br-v2.config.mjs
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
     env:
       CI: 'true'
-      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_URL: ${{ matrix.backend }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-key
       NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
     steps:
@@ -34,4 +46,4 @@ jobs:
       - name: Build production-mode local Next.js with dummy backend only
         run: npm run build
       - name: Test isolated login, signup and protected redirects in Chromium/WebKit
-        run: npx playwright test --config=tests/g0/browser/playwright.config.mjs
+        run: npx playwright test --config=${{ matrix.config }}

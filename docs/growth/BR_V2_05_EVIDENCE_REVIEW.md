@@ -8,3 +8,6 @@ Authenticated server resolves owner and editable draft; authorize exact kind; en
 
 ## Branch sequencing
 Independent branch from released main fe9ff3a, while PR #261 BR-V2-04 CI remains under owner review. Reconcile handoff and rebase after BR04 merge; no competing production release, no new data collection. Test prefixes are deliberately synthetic, not real valid image/PDF documents.
+
+## 05.03 private storage boundary
+Opaque generated UUID object key; private owner/draft metadata; only quarantined object preparation, not object creation. Proposed server-only metadata schema and separate nonpublic bucket; use no public URLs, never accept a caller-supplied path, enforce create-only writes and verify trusted receipt before advancing. Disposable SQL tests deny direct anon/auth access; service fixture role is synthetic, not production authorization. Future server owner/admin access must verify identity, scope, status, audit, signed URL expiry/revocation limitations and retention. Object/metadata orphan cleanup, encryption, full content validation and retention remain unimplemented.
