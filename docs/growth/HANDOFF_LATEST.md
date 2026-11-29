@@ -88,6 +88,9 @@ Owner explicitly confirms AI assistant may extract QR/OCR and compare/validate v
 ## BR-V2-06 main-target CI synchronization (2026-11-29)
 Prior head 8ad2233 showed 11/11 triggered checks PASS, but main-only foundation/build/browser checks not present after retargeting; do not call full CI passed. Added explicit reject-side AI/owner/reviewer denial and human approval permission regression test and pushed fresh main-target synchronize event. BR05 live code-only release verified at main 00198d1836dbf2e5900342c8be2bf8b0997f6d62, Vercel dpl_4RhhEMDc55VH4BkZ9btyB3JYfpJp READY www. BR07 starts stacked in parallel, no live DB/approval. Full main-target exact-head gate remains mandatory.
 
+## BR-V2-07 atomic approval isolated candidate (2026-11-29)
+BR06 prior 8ad2233 11 triggered checks PASS only, full main-target gate missing; synchronized new 426e057 with reject-side AI denial. Stacked BR07 branch feat/br-v2-07-atomic-approval on 426e057. Added human-only approval snapshot command with current revision/TIN/confirmation gates, approved public allowlist, Basic zero-cost company entitlement, vendor access, deterministic localized approval outbox and idempotent admin/request receipt; six unit groups and disposable SQL rollback/uniqueness fixture. No real database, actual email, vendor role changes, live approval or publication. BR06 must merge, BR07 retarget/reconcile then full exact-head CI. Remaining BR08–13 and live integration gates. BR-A01, actual role mapping/transaction/worker, key/retention/scan, rollback and physical QA still required.
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 
