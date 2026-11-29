@@ -8,11 +8,12 @@ test.beforeEach(async({page})=>{
   return route.abort();
  });
  await page.addInitScript(()=>{
-  window.__p8={lcp:null,cls:0,maxInteraction:null};
+  window.__p8={lcp:null,cls:null,maxInteraction:null};
   if(!('PerformanceObserver' in window))return;
   const observe=(type,callback)=>{try{new PerformanceObserver(list=>list.getEntries().forEach(callback)).observe({type,buffered:true});}catch{}};
   observe('largest-contentful-paint',e=>window.__p8.lcp=e.startTime);
-  observe('layout-shift',e=>{if(!e.hadRecentInput)window.__p8.cls+=e.value});
+  if(PerformanceObserver.supportedEntryTypes?.includes('layout-shift'))window.__p8.cls=0;
+  observe('layout-shift',e=>{if(!e.hadRecentInput)window.__p8.cls=(window.__p8.cls??0)+e.value});
   observe('event',e=>{if(e.interactionId)window.__p8.maxInteraction=Math.max(window.__p8.maxInteraction??0,e.duration)});
  });
 });
@@ -22,7 +23,7 @@ test('P8 public navigation and cold/warm browser measurements',async({page,brows
  for(const phase of ['cold-context','warm-reload']){
   const response=phase==='cold-context'?await page.goto('/about',{waitUntil:'load'}):await page.reload({waitUntil:'load'});
   expect(response?.status()).toBe(200);
-  await expect(page.locator('main')).toBeVisible();
+  await expect(page.locator('main[data-slbi-info-page="about"]')).toBeVisible();
   await page.waitForTimeout(800);
   samples.push(await page.evaluate(phase=>{
    const n=performance.getEntriesByType('navigation')[0];
