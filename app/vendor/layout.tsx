@@ -232,7 +232,7 @@ export default function VendorLayout({children}:{children:React.ReactNode}){
       </div>}
 
       <main id="vendor-main" aria-label={currentPage+' workspace'} className="vendor-content min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto bg-white px-3 py-5 sm:px-6 sm:py-7 xl:px-8">
-        <div className="mx-auto w-full max-w-[1640px]">{children}</div>
+        <div className="mx-auto w-full max-w-[1640px]"><div key={user?.id||'guest'}>{children}</div></div>
       </main>
     </div>
     <Toaster id="vendor-portal" position="top-right" offset={90} duration={4300} visibleToasts={2} closeButton
