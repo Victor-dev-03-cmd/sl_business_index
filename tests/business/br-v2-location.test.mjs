@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gpsCandidate,manualCandidate,confirmCandidate,validateLocation,publicLocation} from '../../lib/registration/v2-location.ts';
+const now=1700000000000, fix={lat:9.66,lng:80.01,accuracyMeters:20,timestamp:now};
+const gate={approved:true,entitled:true};
+const draft={kind:'physical',district:'Jaffna',locality:'Jaffna',address:'Example shop, Main Road, Jaffna',pin:confirmCandidate(manualCandidate(9.66,80.01)),publishHomeAddress:false};
+test('GPS candidate requires fresh precise Sri Lankan fix and is never confirmed automatically',()=>{assert.equal(gpsCandidate(fix,now).confirmed,false);for(const p of [{...fix,accuracyMeters:101},{...fix,timestamp:now-120001},{...fix,lat:0},{...fix,accuracyMeters:NaN}])assert.throws(()=>gpsCandidate(p,now));});
+test('manual fallback and explicit pin confirmation',()=>{assert.throws(()=>manualCandidate(0,0));const p=manualCandidate(9.66,80.01);assert.equal(p.accuracyMeters,null);assert.equal(validateLocation({...draft,pin:p}),'confirm_pin');assert.equal(validateLocation(draft),null);assert.equal(confirmCandidate(p).confirmed,true);});
+test('invalid district and fake street address rejected',()=>{assert.equal(validateLocation({...draft,district:'Unknown'}),'invalid_area');assert.ok(validateLocation({...draft,address:'9.66,80.01'}));});
+test('public projection gates and home privacy',()=>{assert.equal(publicLocation(draft,{approved:false,entitled:true}),null);assert.equal(publicLocation(draft,{approved:true,entitled:false}),null);assert.deepEqual(publicLocation({...draft,kind:'home'},gate),{kind:'home',district:'Jaffna'});assert.equal(publicLocation({...draft,kind:'home',publishHomeAddress:true},gate).lat,9.66);});
+test('online and service cannot publish a fake pin',()=>{assert.equal(publicLocation({...draft,kind:'online'},gate),null);assert.deepEqual(publicLocation({...draft,kind:'online',pin:null},gate),{kind:'online'});assert.deepEqual(publicLocation({...draft,kind:'service',pin:null},gate),{kind:'service',district:'Jaffna'});});
