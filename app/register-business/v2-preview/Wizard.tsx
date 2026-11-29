@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
 import LocationPinPreview from './LocationPinPreview';
+import LocationTypePreview from './LocationTypePreview';
+import {LOCATION_KINDS} from '@/lib/registration/v2-location-types';
 import IconsaxIcon from '@/app/vendor/components/IconsaxIcon';
 import { PLANS, quote, type PlanId } from '@/lib/registration/v2-plans';
 
@@ -17,6 +19,7 @@ export default function Wizard(){
  const [plan,setPlan]=useState<PlanId>('Plus'), [annual,setAnnual]=useState(false), [branches,setBranches]=useState(3);
  const t=copy[lang], q=quote(plan,annual,branches), selected=PLANS.find(p=>p.id===plan)!;
  const locations=[t.physical,t.online,t.service,t.home];
+ const kind=LOCATION_KINDS[location];
  return <main lang={lang} className="min-h-screen bg-neutral-50 px-4 py-8 text-neutral-950 md:py-14">
  <div className="mx-auto max-w-5xl space-y-6">
  <header className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm font-semibold text-orange-700">SLBusinessIndex / V2</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1></div><div className="flex flex-wrap gap-1">{(['en','ta','si'] as const).map((l,i)=><button type="button" key={l} aria-pressed={lang===l} onClick={()=>setLang(l)} className={button+(lang===l?' bg-neutral-900 text-white':' bg-white')}>{['English','தமிழ்','සිංහල'][i]}</button>)}</div></header>
@@ -28,13 +31,13 @@ export default function Wizard(){
  <h2 className="text-xl font-semibold">{[t.identity,t.profile,t.location,t.contact,t.evidence,t.review][step]}</h2>
  {step===0&&<div className="grid gap-3 sm:grid-cols-2">{[true,false].map(v=><button type="button" key={String(v)} aria-pressed={registered===v} onClick={()=>setRegistered(v)} className={button+' text-left '+(registered===v?'border-orange-600 bg-orange-50':'')}><IconsaxIcon name={v?'category':'people'} size={24}/><span className="mt-3 block">{v?t.registered:t.individual}</span></button>)}</div>}
  {step===1&&<div className="space-y-3 rounded-lg bg-neutral-50 p-4"><p>{t.name}: {t.sample}</p><p>{t.category}</p></div>}
- {step===2&&<><div className="grid gap-2 sm:grid-cols-2">{locations.map((l,i)=><button type="button" key={i} aria-pressed={location===i} onClick={()=>{if(location!==i){setLocationValid(false);setLocation(i);}}} className={button+(location===i?' border-orange-600 bg-orange-50':'')}>{l}</button>)}</div><p>{t.address}</p>{location===0&&<LocationPinPreview lang={lang} onValidChange={setLocationValid}/>}</>}
+ {step===2&&<><div className="grid gap-2 sm:grid-cols-2">{locations.map((l,i)=><button type="button" key={i} aria-pressed={location===i} onClick={()=>{if(location!==i){setLocationValid(false);setLocation(i);}}} className={button+(location===i?' border-orange-600 bg-orange-50':'')}>{l}</button>)}</div>{kind==='physical'?<LocationPinPreview lang={lang} onValidChange={setLocationValid}/>:<LocationTypePreview key={kind} lang={lang} kind={kind} onValidChange={setLocationValid}/>}</>}
  {step===3&&<p className="rounded-lg bg-neutral-50 p-4">{t.phone}</p>}
  {step===4&&<div className="space-y-3"><p className="rounded-lg border p-4"><IconsaxIcon name="shield-tick" className="mr-2"/>{registered?t.br:t.nic}</p>{!registered&&<p>{t.photo}</p>}<p>{t.tin}</p><p className="text-sm text-neutral-600">{t.privacy}</p></div>}
  {step===5&&<div className="space-y-2 rounded-lg bg-neutral-50 p-4"><p>{t.sample}</p><p>{registered?t.registered:t.individual}</p><p>{locations[location]}</p><p>{registered?t.br:t.nic}</p><p>{t.privacy}</p></div>}
  </>}
  </div>
- <div className="flex flex-wrap justify-between gap-3 border-t pt-4">{finished?<button type="button" className={button} onClick={()=>{setStep(0);setFinished(false);setLocationValid(false)}}>{t.reset}</button>:<><button type="button" disabled={step===0} onClick={()=>setStep(s=>s-1)} className={button+' disabled:opacity-40'}>{t.back}</button><button type="button" className={button+' bg-neutral-900 text-white disabled:opacity-40'} disabled={step===2&&location===0&&!locationValid} onClick={()=>{if(step===1)setLocationValid(false);if(step===5)setFinished(true);else setStep(s=>s+1);}}>{step===5?t.complete:t.next}</button></>}</div>
+ <div className="flex flex-wrap justify-between gap-3 border-t pt-4">{finished?<button type="button" className={button} onClick={()=>{setStep(0);setFinished(false);setLocationValid(false)}}>{t.reset}</button>:<><button type="button" disabled={step===0} onClick={()=>{if(step===3)setLocationValid(false);setStep(s=>s-1);}} className={button+' disabled:opacity-40'}>{t.back}</button><button type="button" className={button+' bg-neutral-900 text-white disabled:opacity-40'} disabled={step===2&&!locationValid} onClick={()=>{if(step===1)setLocationValid(false);if(step===5)setFinished(true);else setStep(s=>s+1);}}>{step===5?t.complete:t.next}</button></>}</div>
  </section>
  <section className="space-y-5 rounded-xl border border-neutral-200 bg-white p-5 md:p-8">
  <h2 className="text-2xl font-semibold">{t.sim}</h2><p className="text-sm text-neutral-600">{t.billing}</p>

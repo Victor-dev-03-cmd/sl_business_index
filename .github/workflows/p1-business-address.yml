@@ -12,6 +12,8 @@ on:
       - 'lib/registration/v2-plans.ts'
       - 'lib/registration/v2-location.ts'
       - 'lib/registration/v2-address.ts'
+      - 'lib/registration/v2-location-types.ts'
+      - 'tests/business/br-v2-location-types.test.mjs'
       - 'tests/business/br-v2-address.test.mjs'
       - 'tests/business/br-v2-location.test.mjs'
       - 'components/AddressAutocomplete.tsx'
@@ -36,4 +38,4 @@ jobs:
         with:
           node-version: '24'
       - name: Address, coordinate, owner edit and map display regression tests
-        run: node --test tests/businessLocationValidation.test.mjs tests/homeFeaturedNearbyAddress.test.mjs tests/businessPinFallback.test.mjs tests/business/br-v2-plans.test.mjs tests/business/br-v2-location.test.mjs tests/business/br-v2-address.test.mjs
+        run: node --test tests/businessLocationValidation.test.mjs tests/homeFeaturedNearbyAddress.test.mjs tests/businessPinFallback.test.mjs tests/business/br-v2-plans.test.mjs tests/business/br-v2-location.test.mjs tests/business/br-v2-address.test.mjs tests/business/br-v2-location-types.test.mjs
