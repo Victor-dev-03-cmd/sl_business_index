@@ -56,8 +56,8 @@ html[data-slbi-theme="dark"] body [data-slbi-legal-page] [data-slbi-legal-nav] a
 }
 html[data-slbi-theme="dark"] body [data-slbi-legal-page] [data-slbi-legal-nav] a:focus-visible,
 html[data-slbi-theme="dark"] body [data-slbi-legal-page] [data-slbi-legal-content] a:focus-visible {
-  outline: 2px solid #FF973F !important;
-  outline-offset: 3px;
+  outline: 1px solid var(--slbi-focus-color) !important;
+  outline-offset: -1px;
 }
 html[data-slbi-theme="dark"] body [data-slbi-legal-page] [data-slbi-legal-content] > section {
   border-color: #3D3A3C !important;

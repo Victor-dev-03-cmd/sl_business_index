@@ -1,3 +1,4 @@
+@layer slbi-focus, theme, base, components, utilities;
 @import "tailwindcss";
 
 /* SLBI typography system (2026): Inter for every English UI surface.
@@ -336,4 +337,56 @@ select:not([multiple]):not([size]):not(.appearance-none):not([data-slbi-custom-a
 }
 html[data-slbi-theme="dark"] select:not([multiple]):not([size]):not(.appearance-none):not([data-slbi-custom-arrow]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23E9B17D' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+
+/* Global interaction contract: a single thin focus indicator, no stacked glow.
+   Important declarations in an early cascade layer take precedence over
+   legacy unlayered !important theme overrides and Tailwind utilities. */
+@layer slbi-focus {
+  :root { --slbi-focus-color: #B45309; }
+  html[data-slbi-theme="dark"] { --slbi-focus-color: #FF9633; }
+  :where(button,a[href],summary,input,textarea,select,[tabindex],[role="button"],[role="combobox"],[role="textbox"],[contenteditable="true"]) {
+    -webkit-tap-highlight-color: rgba(180,83,9,.08);
+  }
+  :where(button,a[href],summary,input,textarea,select,[tabindex],[role="button"],[role="combobox"],[role="textbox"],[contenteditable="true"]):focus-visible,
+  :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,[role="combobox"],[role="textbox"],[contenteditable="true"]):focus {
+    outline: 1px solid var(--slbi-focus-color) !important;
+    outline-offset: -1px !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-width: 0px !important;
+    --tw-inset-ring-shadow: 0 0 #0000 !important;
+  }
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,[role="combobox"],[role="textbox"]):focus {
+    box-shadow: none !important;
+  }
+  :where([class*="focus-within:ring"],.slbi-hero-search-form):focus-within {
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    --tw-inset-ring-shadow: 0 0 #0000 !important;
+    box-shadow: none !important;
+    outline: 1px solid var(--slbi-focus-color) !important;
+    outline-offset: -1px !important;
+  }
+  /* Search field shares its container indicator; do not draw a second ring. */
+  .slbi-hero-search-form input:focus {
+    outline: none !important;
+  }
+  /* Invalid inputs retain an explicit error indicator. */
+  :where(input,textarea,select,[role="combobox"])[aria-invalid="true"]:focus {
+    outline-color: #DC2626 !important;
+  }
+  @media (forced-colors: active) {
+    :where(button,a[href],summary,input,textarea,select,[tabindex],[role="combobox"],[contenteditable="true"]):focus-visible {
+      outline-color: Highlight !important;
+    }
+  }
+}
+
+/* Public image long-press/drag deterrence; editing and explicit exports remain usable. */
+body[data-slbi-public-image-protection="on"] img:not([data-slbi-image-save="allow"]):not([data-slbi-image-save="allow"] *):not([contenteditable="true"] *) {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
 }

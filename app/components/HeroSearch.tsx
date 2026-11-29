@@ -312,7 +312,7 @@ export default function HeroSearch({
         onSubmit={handleSubmit}
         ref={searchBarRef}
         role="search"
-        className="slbi-hero-search-form rounded-[11px] border border-stone-200 bg-white p-1.5 shadow-[0_8px_28px_rgba(2,22,44,0.12)] focus-within:ring-2 focus-within:ring-emerald-200 sm:p-2"
+        className="slbi-hero-search-form rounded-[11px] border border-stone-200 bg-white p-1.5 shadow-[0_8px_28px_rgba(2,22,44,0.12)] focus-within:outline-1 focus-within:outline-[#B45309] sm:p-2"
       >
         <div className="flex flex-col gap-1 sm:flex-row sm:items-stretch sm:gap-0">
           <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[8px] px-3 py-2 sm:py-1">
@@ -354,7 +354,7 @@ export default function HeroSearch({
               aria-label="Choose district or town"
               aria-expanded={areaOpen}
               onClick={() => { setAreaOpen(v => !v); setIsSearchFocused(false); setAreaQuery(""); }}
-              className="flex min-h-[54px] w-full items-center gap-2 rounded-[8px] px-3 text-left transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-h-[56px]"
+              className="flex min-h-[54px] w-full items-center gap-2 rounded-[8px] px-3 text-left transition-colors hover:bg-stone-50 focus-visible:outline-1 focus-visible:outline-[#B45309] sm:min-h-[56px]"
             >
               <BrandIcon name="location" size={19} className="shrink-0 text-stone-400" />
               <span className="min-w-0 flex-1">
@@ -405,7 +405,7 @@ export default function HeroSearch({
             type="submit"
             disabled={isFetchingLocation}
             aria-busy={isFetchingLocation}
-            className="slbi-hero-search-button inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-[#1B3430] px-5 text-[13px] font-semibold text-white shadow-[0_5px_16px_rgba(18,62,101,0.2)] transition-colors hover:bg-[#2B6552] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:min-h-[56px]"
+            className="slbi-hero-search-button inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-[#1B3430] px-5 text-[13px] font-semibold text-white shadow-[0_5px_16px_rgba(18,62,101,0.2)] transition-colors hover:bg-[#2B6552] focus-visible:outline-1 focus-visible:outline-[#B45309] sm:min-h-[56px]"
           >
             <BrandIcon name="search-normal" size={18} /> {isFetchingLocation ? "Finding GPS…" : "Search"}
           </button>

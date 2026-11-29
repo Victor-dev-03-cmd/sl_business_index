@@ -48,6 +48,13 @@ export default function Navbar() {
   const {data:categorySnapshot}=useQuery(publicCategoryQuery);
   const categories=categorySnapshot?.rows??[];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const sync = () => { if (desktop.matches) setMobileMenuOpen(false); };
+    sync();
+    desktop.addEventListener('change', sync);
+    return () => desktop.removeEventListener('change', sync);
+  }, []);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [categOpen, setCategOpen] = useState(false);
   const [isLegacy, setIsLegacy] = useState(false);
@@ -431,7 +438,7 @@ export default function Navbar() {
             <NotificationBell />
             <HeaderThemeToggle />
             
-            <div className="hidden sm:block"><AuthButton user={sessionLoading ? undefined : profileData} /></div>
+            <div data-slbi-profile-control="desktop" className="hidden lg:block"><AuthButton user={sessionLoading ? undefined : profileData} /></div>
              {showRegister && <Link href="/register-business" aria-label="List Your Business" title="List Your Business" className="hidden h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1B3430] px-3 text-xs font-semibold text-white shadow-md transition-all hover:bg-[#26483B] hover:shadow-lg lg:inline-flex min-[1600px]:px-4"><BrandIcon name="buildings-2" size={17} /> <span className="hidden min-[1600px]:inline">List Your Business</span><ArrowUpRight size={15} className="hidden min-[1600px]:block" /></Link>}
 
             {/* Mobile reference: profile-shaped menu control instead of a hamburger.
@@ -440,6 +447,7 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(value => !value)}
               aria-label={mobileMenuOpen ? "Close account and navigation menu" : "Open account and navigation menu"}
               aria-expanded={mobileMenuOpen}
+              data-slbi-profile-control="compact"
               className={cn(
                 "relative z-[110] flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#DBE3D8] bg-[#EEF2EB] text-[#244339] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B49161] lg:hidden",
                 mobileMenuOpen && "border-[#244339] bg-[#244339] text-white"
