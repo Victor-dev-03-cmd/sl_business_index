@@ -7,7 +7,7 @@ on:
       - 'lib/businessAddress.ts'
       - 'lib/businessLocation.ts'
       - 'lib/businessPinFallback.ts'
-      - 'tests/businessPinFallback.test.mjs'
+      - 'tests/businessPinFallback.test.mjs tests/business/br-v2-plans.test.mjs'
       - 'components/AddressAutocomplete.tsx'
       - 'app/register-business/**'
       - 'app/vendor/my-businesses/**'
