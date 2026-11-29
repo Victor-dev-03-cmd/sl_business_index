@@ -22,6 +22,7 @@ import RouteNavigationFeedback from "./components/RouteNavigationFeedback";
 import MobileInstallPrompt from "./components/MobileInstallPrompt";
 import SiteToaster from "./components/SiteToaster";
 import PushOnboarding from "./components/PushOnboarding";
+import PublicImageProtection from "./components/PublicImageProtection";
 import { AppearanceController } from "./components/PublicAppearance";
 
 export default function RootClientLayout({
@@ -52,6 +53,7 @@ export default function RootClientLayout({
       </noscript>
       <LoadingProvider>
           <AppearanceController />
+          <PublicImageProtection />
           <IconsaxRegistry />
           <ClarityTracker />
           <GoogleAnalyticsTracker />
