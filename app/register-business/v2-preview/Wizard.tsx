@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import LocationPinPreview from './LocationPinPreview';
+import BranchLocationsPreview from './BranchLocationsPreview';
 import LocationTypePreview from './LocationTypePreview';
 import {LOCATION_KINDS} from '@/lib/registration/v2-location-types';
 import IconsaxIcon from '@/app/vendor/components/IconsaxIcon';
@@ -45,5 +46,5 @@ export default function Wizard(){
  <div className="grid gap-3 sm:grid-cols-3">{PLANS.map(p=><button key={p.id} type="button" aria-pressed={plan===p.id} onClick={()=>setPlan(p.id)} className={button+' text-left '+(plan===p.id?'border-orange-600 bg-orange-50':'')}><strong className="block text-lg">{p.id}</strong><span className="mt-3 block text-xl font-semibold tabular-nums">LKR {(p.monthly*(annual?12:1)).toLocaleString('en-LK')}</span><span className="block text-xs">{t.allowance}: {p.additional??t.unlimited}</span></button>)}</div>
  <label className="block text-sm font-medium" htmlFor="branches">{t.branches}: {branches}</label><input className="w-full accent-orange-600" id="branches" type="range" min="0" max="100" value={branches} onChange={e=>setBranches(Number(e.target.value))}/>
  <div className="grid gap-3 sm:grid-cols-2" aria-live="polite"><div className="rounded-lg bg-neutral-50 p-4">{t.total}: <strong>{q.locations}</strong></div><div className="rounded-lg bg-neutral-50 p-4">{t.allowance}: <strong>{selected.additional??t.unlimited}</strong></div><p className="text-sm font-medium">{q.allowed?t.fits:t.exceeds}</p><p className="text-sm">{t.recommend}: <strong>{q.recommended}</strong></p></div>
- </section></div></main>;
+ </section><BranchLocationsPreview lang={lang} plan={plan}/></div></main>;
 }
