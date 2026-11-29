@@ -383,3 +383,10 @@ html[data-slbi-theme="dark"] select:not([multiple]):not([size]):not(.appearance-
     }
   }
 }
+
+/* Public image long-press/drag deterrence; editing and explicit exports remain usable. */
+body[data-slbi-public-image-protection="on"] img:not([data-slbi-image-save="allow"]):not([data-slbi-image-save="allow"] *):not([contenteditable="true"] *) {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
