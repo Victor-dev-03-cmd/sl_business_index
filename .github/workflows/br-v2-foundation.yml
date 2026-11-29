@@ -1,7 +1,7 @@
 name: BR-V2 isolated foundation
 on:
   pull_request:
-    branches: [main, feat/br-v2-07-atomic-approval]
+    branches: [main]
 permissions:
   contents: read
 jobs:
