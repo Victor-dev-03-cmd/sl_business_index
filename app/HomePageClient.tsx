@@ -147,9 +147,10 @@ export default function HomePageClient() {
   // mounted. Hydrate the same SSR tree first, then remove those hidden trees
   // on small screens; desktop SSR and SEO markup stay exactly as before.
   const [renderDesktopSections,setRenderDesktopSections]=useState(true);
+  const [renderMobileSections,setRenderMobileSections]=useState(true);
   useEffect(()=>{
     const media=window.matchMedia('(min-width: 640px)');
-    const update=()=>setRenderDesktopSections(media.matches);
+    const update=()=>{setRenderDesktopSections(media.matches);setRenderMobileSections(!media.matches);};
     update();
     media.addEventListener?.('change',update);
     return()=>media.removeEventListener?.('change',update);
@@ -405,7 +406,7 @@ export default function HomePageClient() {
   return (
     <div className="slbi-home-root min-h-[100dvh] bg-white font-normal">
       {/* Mobile-only presentation, sharing the original data and callbacks. */}
-      <MobileHomeExperience
+      {renderMobileSections&&<MobileHomeExperience
         categories={categories}
         featuredBusinesses={featuredBusinesses}
         categoriesLoading={categoriesLoading}
@@ -416,7 +417,7 @@ export default function HomePageClient() {
         handleUseCurrentLocation={handleUseCurrentLocation}
         handleCategoryClick={handleCategoryClick}
         locationNotice={locationNotice}
-      />
+      />}
 
       {renderDesktopSections&&<>
       {/* --- PHASE 3: Split editorial hero with accessible SVG product motion --- */}
