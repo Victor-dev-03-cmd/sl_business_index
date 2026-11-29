@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 export default function PublicImageProtection() {
   const pathname = usePathname();
   useEffect(() => {
-    if (!/^\\/(?:admin|vendor)(?:\\/|$)/.test(pathname || "/")) document.body.dataset.slbiPublicImageProtection = "on";
+    if (!/^\/(?:admin|vendor)(?:\/|$)/.test(pathname || "/")) document.body.dataset.slbiPublicImageProtection = "on";
     else delete document.body.dataset.slbiPublicImageProtection;
     return () => { delete document.body.dataset.slbiPublicImageProtection; };
   }, [pathname]);
