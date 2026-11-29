@@ -1,0 +1,346 @@
+{
+  "schema": "slbi-di02-nationwide-v2",
+  "reviewed_on": "2026-11-29",
+  "owner_gate": "DI-03 must not start until all 9 provinces complete DI02 including legitimate document reference coverage and documented rights; no fabricated completion",
+  "provinces": [
+    {
+      "province": "Western",
+      "districts": [
+        "Colombo",
+        "Gampaha",
+        "Kalutara"
+      ],
+      "authority": "Provincial Department of Business Names Registration / relevant DS",
+      "legal": "05 of 2011",
+      "refs": [
+        {
+          "url": "https://bnr.wp.gov.lk/sin/?lang=en&page_id=2628",
+          "level": "official_html",
+          "note": "issuer and DS service"
+        },
+        {
+          "url": "https://documents.gov.lk/view/extra-gazettes/2023/6/2335-13_E.pdf",
+          "level": "official_search_reference",
+          "note": "2023 revised schedules lead"
+        }
+      ],
+      "issues": [
+        "confirm historic/current schedules and permitted specimens"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "Central",
+      "districts": [
+        "Kandy",
+        "Matale",
+        "Nuwara Eliya"
+      ],
+      "authority": "Trade, Commerce and Tourism Department / relevant DS",
+      "legal": "Business Names Ordinance; exact provincial instrument/version reconciliation pending",
+      "refs": [
+        {
+          "url": "https://tourism.cp.gov.lk/en/tourism-business-registration",
+          "level": "official_html",
+          "note": "issuer service; pre-1992 historical records"
+        },
+        {
+          "url": "https://www.harispattuwa.ds.gov.lk/index.php/en/",
+          "level": "official_search_reference",
+          "note": "DS service"
+        }
+      ],
+      "issues": [
+        "obtain certificate version catalogue and current issuer confirmation"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "Northern",
+      "districts": [
+        "Jaffna",
+        "Kilinochchi",
+        "Mannar",
+        "Mullaitivu",
+        "Vavuniya"
+      ],
+      "authority": "Provincial Registrar of Business Names",
+      "legal": "01 of 2018",
+      "refs": [
+        {
+          "url": "https://np.gov.lk/statutes-provincial-revenue-department/",
+          "level": "official_html_reference",
+          "note": "statute index"
+        },
+        {
+          "url": "https://np.gov.lk/pdf/Statutes/Ravenue/2111-39_E.pdf",
+          "level": "official_pdf_prior_visual_review",
+          "note": "2019 statute; current operational arrangements pending"
+        }
+      ],
+      "issues": [
+        "confirm district-level issuing arrangements and document versions"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "Southern",
+      "districts": [
+        "Galle",
+        "Matara",
+        "Hambantota"
+      ],
+      "authority": "Provincial Registrar of Business Names (historical Gazette)",
+      "legal": "01 of 1991; 2015 schedules; 04 of 2019 relationship unresolved",
+      "refs": [
+        {
+          "url": "https://documents.gov.lk/view/extra-gazettes/2015/7/1922-47_E.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "2015 revised individual/partnership certificate schedules; screenshot cache miss"
+        },
+        {
+          "url": "https://www.documents.gov.lk/view/egz/egz_2019.html",
+          "level": "official_index",
+          "note": "2019 trading places statute; relationship to historical schedules unresolved"
+        }
+      ],
+      "issues": [
+        "verify 2019 statute and current schedules; visual PDF verification failed"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "Eastern",
+      "districts": [
+        "Ampara",
+        "Batticaloa",
+        "Trincomalee"
+      ],
+      "authority": "Relevant DS / provincial authority not confirmed",
+      "legal": "No BNR statute identified in ministry Eastern index; absence is not legal conclusion",
+      "refs": [
+        {
+          "url": "https://mpclg.gov.lk/web/images/PDF/pc_statute/eng_wp_content_uploads_1113_S_Ind_EP.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "index lists six statutes; no BNR entry; screenshot cache miss"
+        },
+        {
+          "url": "https://www.mfa.gov.lk/en/documents-related-to-business-companies/",
+          "level": "official_national_html",
+          "note": "nationwide DS/provincial registrar attestation pathway, not Eastern issuer proof"
+        },
+        {
+          "url": "https://bnrdskky.com/",
+          "level": "unconfirmed_non_government_domain",
+          "note": "self-described Kattankudy portal; do not transmit data or trust until agency confirms"
+        }
+      ],
+      "issues": [
+        "obtain official Eastern BNR legal basis and issuing office confirmation for all districts; verify non-government portal via government channel"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "North Western",
+      "districts": [
+        "Kurunegala",
+        "Puttalam"
+      ],
+      "authority": "Relevant DS; provincial registrar appointment not confirmed",
+      "legal": "10 and 11 of 1990 listed; amendment/relationship unverified",
+      "refs": [
+        {
+          "url": "https://mpclg.gov.lk/web/images/PDF/pc_statute/eng_wp_content_uploads_1113_S_Ind_NWP.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "ministry index entries 10/11; screenshot cache miss"
+        },
+        {
+          "url": "https://www.karuwalagaswewa.ds.gov.lk/index.php/en/",
+          "level": "official_search_reference_open_timeout",
+          "note": "DS lists BNR service; open timeout"
+        }
+      ],
+      "issues": [
+        "obtain full statutes and current registrar/DS delegation, formats"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "North Central",
+      "districts": [
+        "Anuradhapura",
+        "Polonnaruwa"
+      ],
+      "authority": "Provincial Registrar / DS route to confirm",
+      "legal": "01 of 1992",
+      "refs": [
+        {
+          "url": "https://mpclg.gov.lk/web/images/PDF/pc_statute/eng_wp_content_uploads_1113_S_Ind_NCP.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "ministry index entry 14; screenshot cache miss"
+        },
+        {
+          "url": "https://economynext.com/sri-lanka-launches-5-day-business-name-registration-pilot-289708/",
+          "level": "secondary_news_lead",
+          "note": "10 Nov 2026 pilot; official rollout and form versions not confirmed"
+        },
+        {
+          "url": "https://www.dailymirror.lk/print/breaking-news/Five-day-business-registration-pilot-launched/108-354637",
+          "level": "secondary_news_lead",
+          "note": "corroborates pilot"
+        }
+      ],
+      "issues": [
+        "confirm 1992 full statute, current registrar and pilot scope/forms through issuing ministry"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "Uva",
+      "districts": [
+        "Badulla",
+        "Moneragala"
+      ],
+      "authority": "Provincial Revenue Commissioner served as Registrar per historical ministry review",
+      "legal": "01 of 1996",
+      "refs": [
+        {
+          "url": "https://mpclg.gov.lk/web/images/PDF/pc_statute/eng_wp_content_uploads_1113_S_Ind_UP.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "ministry index entry 23; screenshot cache miss"
+        },
+        {
+          "url": "https://mpclg.gov.lk/web/images/divisions/Legal/report_Deliverable_3_PDF_2.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "historical review of statute, registrar role; screenshot cache miss"
+        }
+      ],
+      "issues": [
+        "confirm current registrar, historical and current certificate versions"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    },
+    {
+      "province": "Sabaragamuwa",
+      "districts": [
+        "Ratnapura",
+        "Kegalle"
+      ],
+      "authority": "Provincial Revenue Commissioner appointed Provincial Company Registrar effective 2018; current arrangement to reconfirm",
+      "legal": "08 of 1990",
+      "refs": [
+        {
+          "url": "https://mpclg.gov.lk/web/images/PDF/pc_statute/eng_wp_content_uploads_1113_S_Ind_SabP.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "ministry index entry 10; screenshot cache miss"
+        },
+        {
+          "url": "https://documents.gov.lk/view/extra-gazettes/2017/12/2051-24_E.pdf",
+          "level": "official_pdf_text_visual_failed",
+          "note": "2017 appointment notice, effective 2 Jan 2018; screenshot cache miss"
+        },
+        {
+          "url": "https://www.imbulpe.ds.gov.lk/index.php/en/",
+          "level": "official_search_reference_open_timeout",
+          "note": "DS field inspection service lead"
+        }
+      ],
+      "issues": [
+        "confirm current appointment and certificate versions, full statute"
+      ],
+      "issuer_current_confirmed": false,
+      "version_inventory_complete": false,
+      "language_inventory_complete": false,
+      "visual_specimen_review_complete": false,
+      "training_rights_documented": false,
+      "authorized_specimen_count": 0,
+      "review_signoff": false
+    }
+  ],
+  "national_families": [
+    {
+      "family": "NIC",
+      "issuer": "DRP",
+      "versions": [
+        "legacy",
+        "newer"
+      ],
+      "source": "https://drp.gov.lk/en/nicverification.php",
+      "version_inventory_complete": false,
+      "training_rights_documented": false
+    },
+    {
+      "family": "BR_CORPORATE",
+      "issuer": "DRC",
+      "versions": [
+        "historical",
+        "electronic"
+      ],
+      "source": "https://drc.gov.lk/en/?p=4036",
+      "version_inventory_complete": false,
+      "training_rights_documented": false
+    },
+    {
+      "family": "TIN",
+      "issuer": "IRD",
+      "versions": [
+        "historical",
+        "current"
+      ],
+      "source": "https://www.ird.gov.lk/en/eservices/sitepages/access%20to%20e-services.aspx?menuid=1803",
+      "version_inventory_complete": false,
+      "training_rights_documented": false
+    }
+  ],
+  "real_specimens": 0,
+  "automatic_lookup_authorizations": 0,
+  "production_ready": false
+}
