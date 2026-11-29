@@ -171,3 +171,20 @@ test('P6 defers below-fold testimonials, report modal and non-Latin font preload
  assert.match(business,/showReportModal&&<ReportModal/);
  assert.match(business,/loading="lazy" quality=\{65\} sizes=\{bentoSize/);
 });
+
+test('P7 protected dashboard requests are account-scoped and demand-driven',()=>{
+ const admin=read('app/admin/dashboard/page.tsx');
+ assert.match(admin,/queryKey: \["admin-businesses", uid, filter\]/);
+ assert.match(admin,/queryKey: \["admin-featured-ids", uid\]/);
+ assert.match(admin,/queryKey: \["admin-stats", uid\]/);
+ assert.equal((admin.match(/enabled: staff/g)||[]).length,3);
+ assert.match(admin,/\[all,pending,verifications\]=await Promise.all/);
+ for(const path of ['app/admin/layout.tsx','app/vendor/layout.tsx']){
+  const layout=read(path);
+  assert.match(layout,/href=\{item.href\} prefetch=\{false\}/);
+  assert.match(layout,/key=\{user\?\.id\|\|'guest'\}/);
+ }
+ const billing=read('app/vendor/billing/page.tsx');
+ assert.match(billing,/\[planRes, subRes, ownedRes, requestRes, settingsRes\] = await Promise.all/);
+ assert.match(billing,/\.eq\('user_id',user.id\)/);
+});
