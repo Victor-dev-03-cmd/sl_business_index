@@ -4,8 +4,8 @@ export type EvidenceKind='br_certificate'|'br_equivalent'|'nic_image'|'personal_
 export const MAX_EVIDENCE_BYTES=10*1024*1024;
 export type EvidenceReceipt=Readonly<{ownerId:string;draftId:string;kind:EvidenceKind;state:'quarantined'|'accepted_for_review'|'rejected'}>;
 export function requiredEvidence(kind:Kind){
- if(kind==='registered')return {identifier:'br' as const,oneOf:['br_certificate','br_equivalent'] as const,optional:[] as const,tin:'policy_pending' as const};
- if(kind==='individual')return {identifier:'nic' as const,oneOf:['nic_image'] as const,optional:['personal_photo'] as const,tin:'policy_pending' as const};
+ if(kind==='registered')return {identifier:'br' as const,oneOf:['br_certificate','br_equivalent'] as const,optional:[] as const,tin:'scheduled_platform_policy' as const};
+ if(kind==='individual')return {identifier:'nic' as const,oneOf:['nic_image'] as const,optional:['personal_photo'] as const,tin:'scheduled_platform_policy' as const};
  throw new Error('invalid_identity_kind');
 }
 // Receipt must be derived from a trusted owner-scoped repository, never a submitted client assertion.
