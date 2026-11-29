@@ -22,6 +22,9 @@ Owner approved production release of the synthetic-only preview after full green
 
 BR-V2-02 repair follow-up: address job on 8334984 confirmed 18/18 PASS but the new quote test was accidentally appended to the workflow path filter rather than the command. Corrected both path filters and command; require fresh CI proving quote assertions ran. No test bypass.
 
+## BR-V2-03 isolated foundation candidate (2026-11-29)
+BR-V2-02 PR #259 exact d56f5df 17/17 CI PASS; address/pricing 19/19, main 5afce04974c420403c124ebe52496d343a2ba5b0, Vercel dpl_BJYvWEY1GXze23PUFxFGXt54PuDq READY www alias verified. Owner approved coding and release after CI. BR-V2-03 isolated pure draft state/ownership/revision/evidence-completeness/idempotency and allowlisted projection, synthetic Node tests, disposable PG17 RLS fixture and dedicated CI. Read docs/growth/BR_V2_03_FOUNDATION_REVIEW.md. No runtime API, actual autosave, live DB migration or NIC collection. BR-A01 remains urgent; fixture GUC not production auth. Exact-head CI required; code-only release permissible after green, no live SQL without existing backup/restore/physical copy and scoped approval. Next: actual adapter/atomic persistence and privacy containment after gates. 
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 
