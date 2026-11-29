@@ -72,7 +72,9 @@ test('denied GPS leaves manual map selectable',async({page})=>{
  await expect(page.getByText('Location unavailable or inaccurate. Select a pin manually.',{exact:true})).toBeVisible();
  const map=page.locator('.leaflet-container');
  await expect(map).toBeVisible();
- await map.click({position:{x:120,y:145}});
+ const bounds=await map.boundingBox();
+ if(!bounds)throw new Error('Map has no visible bounds');
+ await map.click({position:{x:Math.round(bounds.width/2),y:Math.round(bounds.height/2)}});
  await expect(page.getByText('Confirm the selected pin',{exact:true})).toBeVisible();
  await expect(next).toBeDisabled();
 });

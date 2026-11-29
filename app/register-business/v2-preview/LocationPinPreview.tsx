@@ -36,8 +36,8 @@ export default function LocationPinPreview({lang,onValidChange}:{lang:keyof type
  return <div className="space-y-3 rounded-lg border border-neutral-200 p-4">
  <p className="text-sm">{at.hint}</p>
  <div className="grid gap-3 sm:grid-cols-2">
- <label className="space-y-1 text-sm">{at.province}<select className="block w-full rounded-lg border border-neutral-300 bg-white p-2" value={fields.province} onChange={e=>edit({province:e.target.value,district:''})}><option value="">{at.choose}</option>{Object.keys(PROVINCES).map(p=><option key={p}>{p}</option>)}</select></label>
- <label className="space-y-1 text-sm">{at.district}<select className="block w-full rounded-lg border border-neutral-300 bg-white p-2" value={fields.district} disabled={!fields.province} onChange={e=>edit({district:e.target.value})}><option value="">{at.choose}</option>{districtsFor(fields.province).map(d=><option key={d}>{d}</option>)}</select></label>
+ <label className="space-y-1 text-sm">{at.province}<select aria-label={at.province} className="block w-full rounded-lg border border-neutral-300 bg-white p-2" value={fields.province} onChange={e=>edit({province:e.target.value,district:''})}><option value="">{at.choose}</option>{Object.keys(PROVINCES).map(p=><option key={p}>{p}</option>)}</select></label>
+ <label className="space-y-1 text-sm">{at.district}<select aria-label={at.district} className="block w-full rounded-lg border border-neutral-300 bg-white p-2" value={fields.district} disabled={!fields.province} onChange={e=>edit({district:e.target.value})}><option value="">{at.choose}</option>{districtsFor(fields.province).map(d=><option key={d}>{d}</option>)}</select></label>
  <label className="space-y-1 text-sm">{at.locality}<input className="block w-full rounded-lg border border-neutral-300 bg-white p-2" value={fields.locality} maxLength={100} onChange={e=>edit({locality:e.target.value})}/></label>
  <label className="space-y-1 text-sm">{at.address}<textarea className="block w-full rounded-lg border border-neutral-300 bg-white p-2" value={fields.address} maxLength={240} onChange={e=>edit({address:e.target.value})}/></label>
  </div>

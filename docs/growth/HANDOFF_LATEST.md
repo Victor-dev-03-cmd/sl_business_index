@@ -52,6 +52,9 @@ Final head a68ba7d returned 19/20 workflows PASS; G0 browser 53 PASS, 1 existing
 ## BR-V2-04.08 fixture working-directory repair (2026-11-29)
 Head 8632d9d: 19/20 CI PASS; browser workflow production build compiled and TypeScript passed, but Playwright webServer failed MODULE_NOT_FOUND before tests: config-relative cwd tests/g0/browser duplicated fixture path. Corrected command to node registration-auth-fixture.mjs. No tests skipped or auth bypass; fresh CI required, production withheld.
 
+## BR-V2-04.08 browser regression repair (2026-11-29)
+Head 6319178 19/20 workflows PASS; browser 46 passed, 19 failed, 1 existing skip. Auth fixture now reaches actual preview. Six address cases failed exact label lookup, one manual map case clicked a fixed offset at different viewport width, twelve existing Nearby search cases sent empty q on iOS/desktop. Added explicit localized accessible select labels, center-relative map click, and production HeroSearch form submission reads current named form control with nullish fallback instead of stale state. No test disabled, no auth bypass. New exact-head full CI required; physical GPS remains unverified. Owner requests rapid production release, but unresolved functional regression prevents safe merge.
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 
