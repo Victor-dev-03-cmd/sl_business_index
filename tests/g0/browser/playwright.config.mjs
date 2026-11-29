@@ -3,6 +3,7 @@ import {defineConfig,devices} from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.mjs',
+  testIgnore: '**/br-v2-location.spec.mjs', // executed in separate authenticated suite
   fullyParallel: false,
   timeout: 90_000,
   expect: {timeout: 12_000},

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PROVINCES,districtsFor,addressArea,invalidateConfirmation,validateAddress} from '../../lib/registration/v2-address.ts';
+import {SRI_LANKAN_DISTRICTS} from '../../lib/businessPinFallback.ts';
+import {manualCandidate,confirmCandidate} from '../../lib/registration/v2-location.ts';
+const fields={province:'Northern',district:'Jaffna',locality:'Jaffna',address:'Example shop, Main Road, Jaffna'};
+const pin=confirmCandidate(manualCandidate(9.66,80.01));
+test('nine provinces and all 25 districts exactly once',()=>{assert.equal(Object.keys(PROVINCES).length,9);assert.deepEqual(Object.values(PROVINCES).flat().sort(),[...SRI_LANKAN_DISTRICTS].sort());});
+test('province district mismatch and inherited property rejected',()=>{assert.equal(addressArea({...fields,province:'Western'}),null);assert.deepEqual(districtsFor('constructor'),[]);assert.equal(addressArea({...fields,locality:'9.66,80.01'}),null);});
+test('vendor entered area accepts Tamil and Sinhala text',()=>{assert.ok(addressArea({...fields,locality:'யாழ்ப்பாணம்'}));assert.ok(addressArea({...fields,locality:'යාපනය'}));});
+test('confirmation invalidates after edits without discarding coordinates',()=>{const next=invalidateConfirmation(pin);assert.equal(next.confirmed,false);assert.equal(next.lat,pin.lat);assert.equal(pin.confirmed,true);assert.equal(validateAddress(fields,next),'confirm_pin');assert.equal(invalidateConfirmation(null),null);});
+test('address and confirmed pin both required',()=>{assert.equal(validateAddress(fields,pin),null);assert.ok(validateAddress({...fields,address:'9.66,80.01'},pin));assert.ok(validateAddress(fields,null));});
