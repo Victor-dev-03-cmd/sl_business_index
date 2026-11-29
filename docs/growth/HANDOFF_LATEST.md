@@ -46,6 +46,9 @@ Previous 04.05 head 55d41d7: 16 successful, 2 running at inspection, no failure 
 ## BR-V2-04.08 browser release candidate (2026-11-29)
 Previous head 01b4b7ae44b44738dfb60934919b5f152b4e9574: 18/18 workflows PASS; address suite 42/42 PASS including branch and discovery. Added four Playwright tests across existing Android Chromium, iOS WebKit and desktop Chromium projects, with all third-party requests blocked and synthetic GPS callbacks: online/home privacy, explicit GPS + address/consent reconfirmation, denied GPS/manual map, branch cap and downgrade retention. Existing browser workflow now triggers on registration preview and registration libraries. Owner authorizes code-only production release after exact-head full CI; physical devices not verified, actual DB/authorization/Nearby RPC/privacy migration remain open; no live registration activation. PR #261 remains subject to all checks. 
 
+## BR-V2-04.08 authentication fixture repair (2026-11-29)
+Final head a68ba7d returned 19/20 workflows PASS; G0 browser 53 PASS, 1 existing skip, 12 new tests failed before controls visible. Source proxy requires auth for all registration paths; tests lacked auth session. Added localhost-only fixture auth server with synthetic token/user, scoped cookie only for BR test cases, preserved anonymous tests and actual proxy; build/start dummy backend now local fixture. Added explicit expected route assertions. No production auth bypass or real tokens. Fresh CI required; release withheld. BR-V2-05 may be developed in isolation only, no live identity collection until privacy gate.
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 

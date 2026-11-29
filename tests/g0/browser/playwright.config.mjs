@@ -20,12 +20,13 @@ export default defineConfig({
     {name: 'ios-webkit', use: {...devices['iPhone 13'], browserName: 'webkit'}},
     {name: 'desktop-chromium', use: {browserName: 'chromium', viewport: {width: 1440, height: 900}}},
   ],
-  webServer: {
+  webServer: [{command:'node tests/g0/browser/registration-auth-fixture.mjs',url:'http://127.0.0.1:3097/health',reuseExistingServer:false,timeout:10000},{
     command: 'npm run start -- -p 3098',
+    env:{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:3097',NEXT_PUBLIC_SUPABASE_ANON_KEY:'ci-placeholder-key',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:''},
     port: 3098,
     reuseExistingServer: false,
     timeout: 65_000,
     stdout: 'ignore',
     stderr: 'pipe',
-  },
+  }],
 });

@@ -22,7 +22,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
     env:
       CI: 'true'
-      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3097
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-key
       NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
     steps:
