@@ -481,7 +481,7 @@ html[data-slbi-theme="dark"] body [data-slbi-info-page] :is(input,textarea,selec
 html[data-slbi-theme="dark"] body [data-slbi-info-page] :is(input,textarea,select)::placeholder{color:#AAAAAA!important;}
 html[data-slbi-theme="dark"] body [data-slbi-info-page] select option{background:#222222;color:#F5F5F5;}
 html[data-slbi-theme="dark"] body [data-slbi-info-page] :is(input,textarea,select):focus{border-color:#FF9633!important;--tw-ring-color:#FF9633!important;outline-color:#FF9633!important;}
-html[data-slbi-theme="dark"] body [data-slbi-info-page] :is(a,button,summary,input,textarea,select):focus-visible{outline:2px solid #FF9633!important;outline-offset:3px!important;--tw-ring-color:#FF9633!important;--tw-ring-offset-color:#181818!important;}
+html[data-slbi-theme="dark"] body [data-slbi-info-page] :is(a,button,summary,input,textarea,select):focus-visible{outline:1px solid var(--slbi-focus-color)!important;outline-offset:-1px!important;--tw-ring-color:#FF9633!important;--tw-ring-offset-color:#181818!important;}
 html[data-slbi-theme="dark"] body [data-slbi-info-page] :is(article,details) a.underline{color:#FFB56B!important;text-decoration-color:#B86A33!important;}
 html[data-slbi-theme="dark"] body [data-slbi-info-page] article:hover{border-color:#A86534!important;}
 html[data-slbi-theme="dark"] body [data-slbi-info-page] summary:hover,html[data-slbi-theme="dark"] body [data-slbi-info-page] details[open] > summary{background-color:#382417!important;}
