@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDraft,readDraft,saveDraft,submitDraft,publicDraftProjection} from '../../lib/registration/v2-foundation.ts';
+const a={userId:'synthetic-a'},b={userId:'synthetic-b'};
+const d=()=>createDraft(a,'draft-1',{kind:'individual',name:'Example'});
+const e={kind:'nic',numberPresent:true,documentPresent:true};
+test('auth and owner isolation',()=>{assert.throws(()=>createDraft(null,'x',{kind:'individual',name:'x'}),/unauthorized/);for(const actor of [null,b]){assert.throws(()=>readDraft(actor,d()));assert.throws(()=>saveDraft(actor,d(),0,{kind:'individual',name:'x'}));assert.throws(()=>submitDraft(actor,d(),0,'k',e));}});
+test('save allows only explicit fields and rejects stale revision',()=>{const x=saveDraft(a,d(),0,{kind:'registered',name:' New ',owner:b.userId,status:'submitted',nic:'synthetic-secret'});assert.equal(x.owner,a.userId);assert.equal(x.status,'draft');assert.equal(x.name,'New');assert.equal(x.revision,1);assert.equal('nic' in x,false);assert.throws(()=>saveDraft(a,x,0,{kind:'individual',name:'x'}),/revision_conflict/);});
+test('conditional evidence and immutable replay',()=>{for(const ev of [{...e,documentPresent:false},{...e,numberPresent:false},{...e,kind:'br'}])assert.throws(()=>submitDraft(a,d(),0,'k',ev),/missing_evidence/);const x=submitDraft(a,d(),0,'k',e);assert.equal(x.status,'submitted');assert.deepEqual(submitDraft(a,x,0,'k',e),x);assert.throws(()=>submitDraft(a,x,1,'other',e),/immutable/);assert.throws(()=>saveDraft(a,x,1,{kind:'individual',name:'x'}),/immutable/);const registered=createDraft(a,'r',{kind:'registered',name:'Example Co'});assert.equal(submitDraft(a,registered,0,'r-key',{...e,kind:'br'}).status,'submitted');});
+test('projection excludes owner and private injected fields',()=>{assert.deepEqual(publicDraftProjection({...d(),nic:'synthetic-secret',document:'private'}),{kind:'individual',name:'Example'});});
+test('reject invalid data',()=>{assert.throws(()=>createDraft(a,'x',{kind:'other',name:'x'}));assert.throws(()=>createDraft(a,'x',{kind:'individual',name:'x'.repeat(161)}));assert.throws(()=>submitDraft(a,createDraft(a,'x',{kind:'individual',name:''}),0,'k',e),/missing_name/);});
