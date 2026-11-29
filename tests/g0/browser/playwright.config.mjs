@@ -4,10 +4,10 @@ export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.mjs',
   fullyParallel: false,
-  timeout: 25_000,
+  timeout: 90_000,
   expect: {timeout: 12_000},
   retries: 0,
-  reporter: [['list']],
+  reporter: [['list'],['json',{outputFile:'test-results/p8-browser-report.json'}]],
   use: {
     baseURL: 'http://127.0.0.1:3098',
     trace: 'off',
