@@ -20,6 +20,8 @@ Candidate isolated noindex /register-business/v2-preview route: six-step EN/TA/S
 ## BR-V2-02 CI repair checkpoint (2026-11-29)
 Owner approved production release of the synthetic-only preview after full green CI. PR #259 initial head 2eba64281c070a2f263cd324b51ec858cba78c94: 16/17 workflows PASS. P1 Business Address run 46257467920 job 141329293526: 17/18 tests PASS; stale static test expected inline featured address projection in app/page.tsx after P3 moved it to lib/discovery/public-cache.ts. Actual client/server projections both retain address, detailed_address, city, image_url. Repair asserts server import/delegation, matching hydration query key and both projections; no runtime behavior change or test disabled. Add BR-V2 plan quote test to existing Node 24 address workflow, including annual and branch limits. Fresh exact-head CI required before merge; Vercel READY and www verification required. Release only synthetic preview, not live registration/billing; BR-A01 privacy blocker remains. No DB writes or provider changes. Next phase only after verified release.
 
+BR-V2-02 repair follow-up: address job on 8334984 confirmed 18/18 PASS but the new quote test was accidentally appended to the workflow path filter rather than the command. Corrected both path filters and command; require fresh CI proving quote assertions ran. No test bypass.
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 
