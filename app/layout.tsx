@@ -12,8 +12,8 @@ const inter = Inter({
 });
 
 // Script-specific fallbacks preserve readable Tamil and Sinhala text.
-const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", display: "swap" });
-const sinhala = Noto_Sans_Sinhala({ subsets: ["sinhala"], variable: "--font-sinhala", display: "swap" });
+const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", display: "swap", preload: false });
+const sinhala = Noto_Sans_Sinhala({ subsets: ["sinhala"], variable: "--font-sinhala", display: "swap", preload: false });
 
 export const metadata = {
   title: "SL Business Index - Premium Sri Lankan Directory",

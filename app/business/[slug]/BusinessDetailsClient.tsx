@@ -48,7 +48,8 @@ import { isApprovedVerifiedBusiness } from "@/lib/business-verification";
 import BrandIcon from "@/app/components/BrandIcon";
 import BusinessAudienceControls from "@/app/components/audience/BusinessAudienceControls";
 import {useSavedBusinesses} from "@/lib/public-saved-businesses";
-import ReportModal from "@/app/components/ReportModal";
+import dynamic from "next/dynamic";
+const ReportModal=dynamic(()=>import("@/app/components/ReportModal"),{ssr:false});
 import { logEvent } from "@/lib/utils";
 import { toast } from "sonner";
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -480,7 +481,7 @@ export default function BusinessDetailsClient({ business, galleryUrls, services 
                 <section id="gallery" className="scroll-mt-24 min-w-0">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-semibold"><Images size={19} className="text-neutral-500"/> Gallery</h2>{photos.length>0&&<button type="button" onClick={()=>setPhotoIndex(0)} className="inline-flex items-center gap-1 text-xs font-medium text-neutral-700 hover:underline">View all ({photos.length}) <ArrowUpRight size={14}/></button>}</div>
                   {bentoSize>0?<div data-bento-gallery className={"grid h-[220px] gap-2 overflow-hidden sm:h-[280px] "+bentoColumns}>
-                    {bentoTiles.map((url,index)=><button type="button" key={url} aria-label={"Open gallery photo "+(index+1)} onClick={()=>setPhotoIndex(index)} className={"group relative min-h-0 min-w-0 overflow-hidden rounded-lg bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-600 "+(bentoSize>=3&&(index===0||(bentoSize===4&&index===3))?"row-span-2":"")}><Image src={url} alt={business.name+" gallery photo "+(index+1)} fill sizes="(max-width:639px) 94vw, (max-width:1023px) 48vw, 32vw" className="object-cover"/>{index===bentoSize-1&&photos.length>bentoSize&&<span className="absolute inset-0 grid place-items-center bg-black/40 text-sm font-semibold text-white">+{photos.length-bentoSize} photos</span>}</button>)}
+                    {bentoTiles.map((url,index)=><button type="button" key={url} aria-label={"Open gallery photo "+(index+1)} onClick={()=>setPhotoIndex(index)} className={"group relative min-h-0 min-w-0 overflow-hidden rounded-lg bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-600 "+(bentoSize>=3&&(index===0||(bentoSize===4&&index===3))?"row-span-2":"")}><Image src={url} alt={business.name+" gallery photo "+(index+1)} fill loading="lazy" quality={65} sizes={bentoSize===1?"(max-width:639px) 94vw, (max-width:1023px) 90vw, 64vw":bentoSize===4&&index===3?"(max-width:639px) 20vw, 16vw":bentoSize>=3&&index===0?"(max-width:639px) 55vw, 38vw":"(max-width:639px) 48vw, 32vw"} className="object-cover"/>{index===bentoSize-1&&photos.length>bentoSize&&<span className="absolute inset-0 grid place-items-center bg-black/40 text-sm font-semibold text-white">+{photos.length-bentoSize} photos</span>}</button>)}
                   </div>:<div className="flex min-h-[175px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 bg-neutral-50 p-5 text-center"><Images size={28} strokeWidth={1.4} className="text-neutral-400"/><p className="text-sm text-neutral-500">No gallery photos uploaded yet.</p></div>}
                 </section>
               </div>
@@ -679,7 +680,7 @@ export default function BusinessDetailsClient({ business, galleryUrls, services 
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <ReportModal isOpen={showReportModal} onClose={()=>setShowReportModal(false)} targetId={business.id.toString()} targetType="business" targetName={business.name}/>
+      {showReportModal&&<ReportModal isOpen={showReportModal} onClose={()=>setShowReportModal(false)} targetId={business.id.toString()} targetType="business" targetName={business.name}/>}
     </div>
   );
 }

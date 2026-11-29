@@ -154,3 +154,20 @@ test('P5 Hono public endpoint preserves success, failure and isolation',async()=
  assert.equal(failed.headers.get('cache-control'),'no-store');
  assert.deepEqual(await failed.json(),{error:'Categories unavailable'});
 });
+
+test('P6 defers below-fold testimonials, report modal and non-Latin font preload',()=>{
+ const home=read('app/HomePageClient.tsx');
+ assert.match(home,/renderMobileSections&&<MobileHomeExperience/);
+ assert.match(home,/setRenderMobileSections\(!media.matches\)/);
+ assert.match(home,/<DeferredTestimonials\s*\/>/);
+ const deferred=read('app/components/DeferredTestimonials.tsx');
+ assert.match(deferred,/dynamic\(\(\)=>import\('\.\/Testimonials'\)/);
+ assert.match(deferred,/IntersectionObserver/);
+ assert.match(deferred,/ready\?<Testimonials/);
+ const layout=read('app/layout.tsx');
+ assert.match(layout,/Noto_Sans_Tamil\([^\n]*preload: false/);
+ assert.match(layout,/Noto_Sans_Sinhala\([^\n]*preload: false/);
+ const business=read('app/business/[slug]/BusinessDetailsClient.tsx');
+ assert.match(business,/showReportModal&&<ReportModal/);
+ assert.match(business,/loading="lazy" quality=\{65\} sizes=\{bentoSize/);
+});
