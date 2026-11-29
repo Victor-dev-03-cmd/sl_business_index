@@ -49,6 +49,9 @@ Previous head 01b4b7ae44b44738dfb60934919b5f152b4e9574: 18/18 workflows PASS; ad
 ## BR-V2-04.08 authentication fixture repair (2026-11-29)
 Final head a68ba7d returned 19/20 workflows PASS; G0 browser 53 PASS, 1 existing skip, 12 new tests failed before controls visible. Source proxy requires auth for all registration paths; tests lacked auth session. Added localhost-only fixture auth server with synthetic token/user, scoped cookie only for BR test cases, preserved anonymous tests and actual proxy; build/start dummy backend now local fixture. Added explicit expected route assertions. No production auth bypass or real tokens. Fresh CI required; release withheld. BR-V2-05 may be developed in isolation only, no live identity collection until privacy gate.
 
+## BR-V2-04.08 fixture working-directory repair (2026-11-29)
+Head 8632d9d: 19/20 CI PASS; browser workflow production build compiled and TypeScript passed, but Playwright webServer failed MODULE_NOT_FOUND before tests: config-relative cwd tests/g0/browser duplicated fixture path. Corrected command to node registration-auth-fixture.mjs. No tests skipped or auth bypass; fresh CI required, production withheld.
+
 ## Baseline
 PR #258 merged 64fdaf97f4e2269b5dedc7ce026ae18942af4ebd; candidate 35d876cccec95eb9ee06c6edef9ed9ed925b76dc 19/19 workflows PASS; Vercel dpl_6JxmFZv52uvPHeY7nMHui63P2soJ READY, www.slbusinessindex.com alias confirmed, aliasError null. Physical-device acceptance not established.
 
