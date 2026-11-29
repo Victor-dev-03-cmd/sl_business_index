@@ -30,7 +30,7 @@ import BrandIcon from "./components/BrandIcon";
 import { Skeleton } from "@/components/ui/skeleton";
 import dynamic from "next/dynamic";
 import VerifiedBadge from "./components/VerifiedBadge";
-import Testimonials from "./components/Testimonials";
+import DeferredTestimonials from "./components/DeferredTestimonials";
 import { toast } from "sonner";
 import { locationError, requestPreciseLocation } from "@/lib/location/precise-geolocation";
 import HeroDiscoveryGraphic from "./components/HeroDiscoveryGraphic";
@@ -971,7 +971,7 @@ export default function HomePageClient() {
         </div>
       </section>
 
-      <Testimonials />
+      <DeferredTestimonials />
 
       {/* --- GROW WITH SLBI: business listing + developer services --- */}
       <section aria-labelledby="grow-with-slbi-title" className="border-t border-[#F0F2E9] bg-white py-20 sm:py-24 lg:py-28">
