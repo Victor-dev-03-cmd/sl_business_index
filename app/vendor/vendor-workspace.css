@@ -35,16 +35,16 @@
 .vendor-content h1 {letter-spacing:-.045em;line-height:1.13;}
 .vendor-content h2 {letter-spacing:-.022em;}
 .vendor-content :is(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid #5eaf7a;
-  outline-offset: 2px;
+  outline:1px solid var(--slbi-focus-color);
+  outline-offset:-1px;
 }
 .vendor-content :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=range]) {
   max-width:100%;
   transition:border-color .15s ease,box-shadow .15s ease;
 }
 .vendor-content :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=range]):focus {
-  border-color:#5eae77;
-  box-shadow:0 0 0 3px rgba(74,153,94,.11);
+  border-color:var(--slbi-focus-color);
+  box-shadow:none;
 }
 .vendor-content button:disabled {cursor:not-allowed;}
 .vendor-content table td, .vendor-content table th {vertical-align:middle;}
@@ -194,8 +194,8 @@
   scroll-behavior:smooth;
 }
 .vendor-workspace .vendor-content :is(button,a,input,textarea,select):focus-visible {
-  outline:2px solid #8DAB58;
-  outline-offset:2px;
+  outline:1px solid var(--slbi-focus-color);
+  outline-offset:-1px;
 }
 /* Obsolete Vendor Dashboard v5 and Settings v5 styles removed.
    Active owner workspace components use Tailwind and the V6 shell below. */
@@ -244,12 +244,12 @@
 }
 .vendor-workspace-v6 .vendor-topbar :is(button,a,summary):focus-visible,
 .vendor-workspace-v6 .vendor-content :is(button,a,input,textarea,select):focus-visible {
-  outline:2px solid #FF7900;
-  outline-offset:2px;
+  outline:1px solid var(--slbi-focus-color);
+  outline-offset:-1px;
 }
 .vendor-workspace-v6 .vendor-content :is(input,textarea,select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus {
-  border-color:#FF7900;
-  box-shadow:0 0 0 3px rgba(255,121,0,.13);
+  border-color:var(--slbi-focus-color);
+  box-shadow:none;
 }
 .vendor-topbar-scrollbar {
   scrollbar-width:none;
