@@ -1,0 +1,25 @@
+name: P6 Static Bundle Measurement
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-build-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/p6-bundle-report.mjs | tee p6-assets.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p6-static-assets
+          path: p6-assets.json
