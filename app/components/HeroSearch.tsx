@@ -202,7 +202,7 @@ export default function HeroSearch({
   }, [searchQuery, isSearchFocused, areaOpen]);
 
   const handleSearch = (query?: string) => {
-    const finalQuery = query ?? searchQuery;
+    const finalQuery = query || searchQuery;
     const smartIntent = resolveSmartSearch(finalQuery, SL_TOWNS, undefined, searchDictionary);
     let lowerQuery = smartIntent.canonicalQuery;
     let finalLat = "";
@@ -278,11 +278,9 @@ export default function HeroSearch({
     handleUseCurrentLocation(true, params);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Read the submitted control, not a potentially stale React render snapshot.
-    const value = new FormData(e.currentTarget).get('businessQuery');
-    handleSearch(typeof value === 'string' ? value : searchQuery);
+    handleSearch();
   };
 
   // An empty focused input must not open a large scrollable panel.
@@ -323,7 +321,6 @@ export default function HeroSearch({
               <label htmlFor={inputId} className="block text-[10px] font-bold uppercase tracking-[0.08em] text-stone-500">Business or service</label>
               <input
                 id={inputId}
-                name="businessQuery"
                 type="search"
                 autoComplete="off"
                 value={searchQuery}
