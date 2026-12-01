@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState,type ReactNode,type ChangeEvent} from 'react';
+import {useEffect,useId,useRef,useState,type ReactNode,type ChangeEvent} from 'react';
 import DocumentAiPreview from './DocumentAiPreview';
 import type {DemoReport,DemoScenario} from '@/lib/document-ai/registration-workflow.mjs';
 import LocationPinPreview from './LocationPinPreview';
@@ -28,7 +28,7 @@ const empty={business:'',category:'',description:'',owner:'',email:'',phone:'',w
 type Draft=typeof empty;
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="block min-w-0 text-sm font-medium text-neutral-800">{label}{children}</label>;}
 function LocalFile({lang,label,value,onChange,document=false,showImage=false}:{lang:Lang;label:string;value:File|null;onChange:(f:File|null)=>void;document?:boolean;showImage?:boolean}){
- const t=extra[lang],input=useRef<HTMLInputElement>(null);
+ const t=extra[lang],input=useRef<HTMLInputElement>(null),fileId=useId();
  const [error,setError]=useState(false),[preview,setPreview]=useState<string|null>(null);
  useEffect(()=>{if(!showImage||!value){setPreview(null);return;}const url=URL.createObjectURL(value);setPreview(url);return()=>URL.revokeObjectURL(url);},[showImage,value]);
  const accept=document?'image/jpeg,image/png,application/pdf':'image/jpeg,image/png,image/webp';
@@ -36,8 +36,8 @@ function LocalFile({lang,label,value,onChange,document=false,showImage=false}:{l
  return <div className="min-w-0 rounded-xl border border-neutral-200 bg-white p-4">
  <div className="flex items-center gap-3">
  {showImage&&<div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-100 text-neutral-500">{preview?<img src={preview} alt="" className="h-full w-full object-cover"/>:<IconsaxIcon name="gallery" size={22}/>}</div>}
- <div className="min-w-0 flex-1"><label className="block text-sm font-medium" htmlFor={'br-v2-file-'+label}>{label}</label><p className="mt-1 text-xs text-neutral-500">{value?t.local:'JPG / PNG'+(document?' / PDF':' / WebP')+' · 10 MB'}</p>{value&&<p className="mt-1 truncate text-xs" title={value.name}>{value.name}</p>}</div></div>
- <input ref={input} id={'br-v2-file-'+label} aria-label={label} type="file" accept={accept} onChange={select} className="mt-3 block w-full min-w-0 text-xs file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:font-medium" />
+ <div className="min-w-0 flex-1"><label className="block text-sm font-medium" htmlFor={fileId}>{label}</label><p className="mt-1 text-xs text-neutral-500">{value?t.local:'JPG / PNG'+(document?' / PDF':' / WebP')+' · 10 MB'}</p>{value&&<p className="mt-1 truncate text-xs" title={value.name}>{value.name}</p>}</div></div>
+ <input ref={input} id={fileId} aria-label={label} type="file" accept={accept} onChange={select} className="mt-3 block w-full min-w-0 text-xs file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:font-medium" />
  {value&&<button type="button" onClick={()=>{onChange(null);setError(false);if(input.current)input.current.value='';}} className="mt-2 text-xs font-medium text-orange-700 underline">{t.remove}</button>}
  {error&&<p role="alert" className="mt-2 text-xs text-red-700">{t.invalidFile}</p>}
  </div>;
