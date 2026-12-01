@@ -1,5 +1,7 @@
 'use client';
 import { useState } from 'react';
+import DocumentAiPreview from './DocumentAiPreview';
+import type {DemoReport,DemoScenario} from '@/lib/document-ai/registration-workflow.mjs';
 import LocationPinPreview from './LocationPinPreview';
 import BranchLocationsPreview from './BranchLocationsPreview';
 import LocationTypePreview from './LocationTypePreview';
@@ -14,7 +16,7 @@ const copy = {
 } as const;
 type Lang = keyof typeof copy;
 const button='rounded-lg border border-neutral-300 px-4 py-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600';
-export default function Wizard(){
+export default function Wizard({documentAiReports}:{documentAiReports:Record<DemoScenario,DemoReport>}){
  const [lang,setLang]=useState<Lang>('en'), [step,setStep]=useState(0), [registered,setRegistered]=useState(true), [location,setLocation]=useState(0), [finished,setFinished]=useState(false);
  const [locationValid,setLocationValid]=useState(false);
  const [plan,setPlan]=useState<PlanId>('Plus'), [annual,setAnnual]=useState(false), [branches,setBranches]=useState(3);
@@ -34,7 +36,7 @@ export default function Wizard(){
  {step===1&&<div className="space-y-3 rounded-lg bg-neutral-50 p-4"><p>{t.name}: {t.sample}</p><p>{t.category}</p></div>}
  {step===2&&<><div className="grid gap-2 sm:grid-cols-2">{locations.map((l,i)=><button type="button" key={i} aria-pressed={location===i} onClick={()=>{if(location!==i){setLocationValid(false);setLocation(i);}}} className={button+(location===i?' border-orange-600 bg-orange-50':'')}>{l}</button>)}</div>{kind==='physical'?<LocationPinPreview lang={lang} onValidChange={setLocationValid}/>:<LocationTypePreview key={kind} lang={lang} kind={kind} onValidChange={setLocationValid}/>}</>}
  {step===3&&<p className="rounded-lg bg-neutral-50 p-4">{t.phone}</p>}
- {step===4&&<div className="space-y-3"><p className="rounded-lg border p-4"><IconsaxIcon name="shield-tick" className="mr-2"/>{registered?t.br:t.nic}</p>{!registered&&<p>{t.photo}</p>}<p>{t.tin}</p><p className="text-sm text-neutral-600">{t.privacy}</p></div>}
+ {step===4&&<div className="space-y-3"><p className="rounded-lg border p-4"><IconsaxIcon name="shield-tick" className="mr-2"/>{registered?t.br:t.nic}</p>{!registered&&<p>{t.photo}</p>}<p>{t.tin}</p><p className="text-sm text-neutral-600">{t.privacy}</p><DocumentAiPreview lang={lang} reports={documentAiReports}/></div>}
  {step===5&&<div className="space-y-2 rounded-lg bg-neutral-50 p-4"><p>{t.sample}</p><p>{registered?t.registered:t.individual}</p><p>{locations[location]}</p><p>{registered?t.br:t.nic}</p><p>{t.privacy}</p></div>}
  </>}
  </div>
