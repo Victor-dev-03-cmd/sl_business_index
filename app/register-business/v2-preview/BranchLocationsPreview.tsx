@@ -1,5 +1,5 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import LocationPinPreview from './LocationPinPreview';
 import {addBranch,branchSummary,type BranchPreview} from '@/lib/registration/v2-branches';
 import {quote,type PlanId} from '@/lib/registration/v2-plans';
@@ -14,10 +14,13 @@ function BranchRow({lang,row,index,onChange,onRemove}:{lang:keyof typeof text;ro
  const stable=useRef((v:boolean)=>callback.current(row.id,v));
  return <section className="space-y-2 rounded-lg border p-3"><div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{t.branch} {index+1} · {row.confirmed?t.ready:t.pending}</h3><button type="button" className="rounded border px-3 py-1 text-sm" onClick={onRemove}>{t.remove}</button></div><LocationPinPreview lang={lang} onValidChange={stable.current}/></section>;
 }
-export default function BranchLocationsPreview({lang,plan}:{lang:keyof typeof text;plan:PlanId}){
+export default function BranchLocationsPreview({lang,plan,onSummaryChange}:{lang:keyof typeof text;plan:PlanId;onSummaryChange?:(count:number,ready:boolean)=>void}){
  const t=text[lang], [rows,setRows]=useState<BranchPreview[]>([]),sequence=useRef(0);
  const summary=branchSummary(plan,rows), canAdd=quote(plan,false,rows.length+1).allowed;
- return <section className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 md:p-8"><h2 className="text-xl font-semibold">{t.title}</h2><p className="text-sm">{t.notice}</p><p className="text-sm">{plan} · {summary.confirmed}/{summary.count} {t.ready}</p>
+ const callback=useRef(onSummaryChange);callback.current=onSummaryChange;
+ const ready=summary.allowed&&summary.confirmed===summary.count;
+ useEffect(()=>{callback.current?.(summary.count,ready);},[summary.count,ready]);
+ return <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4"><h3 className="text-sm font-semibold">{t.title}</h3><p className="text-sm">{t.notice}</p><p className="text-sm">{plan} · {summary.confirmed}/{summary.count} {t.ready}</p>
  {!summary.allowed&&<p role="alert" className="text-sm text-red-700">{t.over}</p>}
  {rows.map((row,index)=><BranchRow key={row.id} lang={lang} row={row} index={index} onChange={(id,v)=>setRows(old=>old.map(r=>r.id===id?{...r,confirmed:v}:r))} onRemove={()=>setRows(old=>old.filter(r=>r.id!==row.id))}/>)}
  <button type="button" disabled={!canAdd} className="rounded-lg bg-neutral-900 px-4 py-3 text-sm text-white disabled:opacity-40" onClick={()=>{const id='sample-'+(++sequence.current);setRows(old=>quote(plan,false,old.length+1).allowed?addBranch(plan,old,id):old);}}>{canAdd?t.add:t.limit}</button></section>;
