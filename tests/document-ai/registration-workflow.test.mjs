@@ -41,3 +41,29 @@ test('wrong family feedback, invalid extraction manual review',()=>{
  assert.equal(evaluateSyntheticRegistration({...c,analyses:[{...a,classification:unrelated}]}).status,'CORRECTION_REQUIRED');
  assert.equal(evaluateSyntheticRegistration({...c,analyses:[{...a,extraction:null}]}).documents[0].status,'MANUAL_REVIEW');
 });
+
+test('multi-document orchestration invokes NIC, TIN and supporting extraction/matching without leaking fields',()=>{
+ const c=createRegistrationDemoContext('CORRECTED');
+ const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+ const obs=text=>({state:'VISIBLE',observations:[{text,language:'und',printed_side:'UNKNOWN'}]});
+ const extras=[
+ ['NIC','NIC_OLD','DRP','NOT_APPLICABLE',{full_name:'SYNTHETIC PERSON',nic_number:'000010000V',date_of_birth:'2000-01-01',printed_gender:'male'},'c'],
+ ['TIN','TIN','IRD','NOT_APPLICABLE',{taxpayer_name:'SYNTHETIC EXAMPLE COMPANY',tin_number:'000000000'},'d'],
+ ['SUPPORTING','CORPORATE_SUPPORTING_DOCUMENT','ROC','FORM_1',{business_name:'SYNTHETIC EXAMPLE COMPANY',director_names:'SYNTHETIC PERSON'},'e']
+ ];
+ for(const [i,[family,type,issuer,form,fields,h]] of extras.entries()){
+ const base=c.records[0],record={...base,id:id(10+i),family,sha256:h.repeat(64),path:base.ownerId+'/'+base.applicationId+'/'+base.revision+'/'+id(10+i)+'.png'};
+ const keys={NIC:['full_name','nic_number','date_of_birth','printed_gender'],TIN:['taxpayer_name','tin_number','registration_date'],SUPPORTING:['business_name','director_names']}[family];
+ c.records.push(record);
+ c.analyses.push({...c.analyses[0],evidenceId:record.id,sha256:record.sha256,classification:{...c.analyses[0].classification,document_type:type,issuer,form},extraction:{document_type:type,fields:Object.fromEntries(keys.map(k=>[k,k in fields?obs(fields[k]):{state:'MISSING',observations:null}]))}});
+ }
+ const r=evaluateSyntheticRegistration(c);
+ assert.equal(r.status,'MANUAL_REVIEW_READY');
+ assert.equal(r.documents.length,4);
+ assert.equal(r.documents.find(d=>d.family==='NIC').feedback,'ANALYSIS_CANDIDATE_ONLY');
+ assert.equal(r.documents.find(d=>d.family==='TIN').feedback,'RULE_REVIEW_REQUIRED');
+ assert.equal(r.matching_review.corporate_supporting_person,'EXACT_TEXT_CANDIDATE');
+ assert.equal(r.matching_review.tin_relationship,'UNCONFIRMED');
+ assert.equal(r.identity_verified,false);
+ assert.ok(!JSON.stringify(r).includes('SYNTHETIC PERSON'));
+});
