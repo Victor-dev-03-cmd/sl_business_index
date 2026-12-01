@@ -9,7 +9,7 @@ test.beforeEach(async({page,context})=>{
  await page.route('**/*',async route=>{
   const url=route.request().url();
   if(url.startsWith('http://127.0.0.1:3097/rest/v1/categories?')){
-   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:3098','access-control-allow-headers':'*','access-control-allow-methods':'GET, OPTIONS'},body:route.request().method()==='OPTIONS'?'':JSON.stringify([{id:'00000000-0000-4000-8000-000000000099',name:'Professional services',icon:null,parent_id:null}])});return;
+   await route.fulfill({status:route.request().method()==='OPTIONS'?204:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:3098','access-control-allow-headers':'authorization,apikey,x-client-info,accept-profile,content-profile,content-type,prefer,x-supabase-api-version','access-control-allow-methods':'GET, OPTIONS'},body:route.request().method()==='OPTIONS'?'':JSON.stringify([{id:'00000000-0000-4000-8000-000000000099',name:'Professional services',icon:null,parent_id:null}])});return;
   }
   if(url.startsWith('http://127.0.0.1:3098/')||url.startsWith('data:')||url.startsWith('blob:')) await route.continue();
   else await route.abort('blockedbyclient');
