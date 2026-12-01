@@ -1,0 +1,60 @@
+name: DIA-01 synthetic foundation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  synthetic-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun test tests/document-ai/
+  disposable-quota:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: dia01_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: fixture-only
+      PGDATABASE: dia01_fixture
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply review SQL to disposable DB and test
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f docs/growth/DIA01_QUOTA_REVIEW_ONLY.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/document-ai/quota.sql
+      - name: Concurrent requests cannot bypass global limit
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -XAt -v ON_ERROR_STOP=1 -c "SELECT dia01_private.reserve_probe('00000000-0000-4000-8000-000000000011',1,1)" > /tmp/dia-a &
+          a=$!
+          psql -XAt -v ON_ERROR_STOP=1 -c "SELECT dia01_private.reserve_probe('00000000-0000-4000-8000-000000000012',1,1)" > /tmp/dia-b &
+          b=$!
+          wait "$a"
+          wait "$b"
+          test "$(cat /tmp/dia-a /tmp/dia-b | sort | tr -d '\n')" = ft
+          test "$(psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM dia01_private.probe_receipts')" = 1
+          test "$(psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT daily_count FROM dia01_private.probe_guard')" = 1

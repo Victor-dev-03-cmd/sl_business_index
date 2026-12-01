@@ -17,7 +17,7 @@ type Props = {
 // Same request-scoped RLS client for metadata and page, never shared across users.
 const getBusinessDetails=cache(async (slugOrId: string) => {
   const supabase=await createClient();
-  const columns='id,slug,name,category,description,address,phone,email,website_name,website_url,rating,reviews_count,image_url,latitude,longitude,status,created_at,owner_name,owner_id,logo_url,registration_number,is_registered,is_verified,verification_status,can_show_badge,working_hours,facilities,detailed_address,business_profile_content(services,gallery_paths)';
+  const columns='id,slug,name,category,description,address,phone,email,website_name,website_url,rating,reviews_count,image_url,latitude,longitude,status,created_at,owner_name,owner_id,logo_url,is_registered,is_verified,verification_status,can_show_badge,working_hours,facilities,detailed_address,business_profile_content(services,gallery_paths)';
   const isUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slugOrId);
   // Only validated UUIDs enter PostgREST OR syntax. Exact slug wins collisions.
   const query=supabase.from('businesses').select(columns);
@@ -52,7 +52,6 @@ function mapBusinessData(data: any): Business {
     owner_name: data.owner_name,
     owner_id: data.owner_id,
     logo_url: data.logo_url,
-    registration_number: data.registration_number,
     is_registered: data.is_registered,
     is_verified: data.is_verified,
     verification_status: data.verification_status,

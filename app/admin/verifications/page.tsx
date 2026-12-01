@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import DocumentAiReviewPanel from "./DocumentAiReviewPanel";
 import { supabase } from "@/lib/supabaseClient";
 import {
   CheckCircle,
@@ -154,6 +155,8 @@ export default function VerificationsPage() {
           Review and manage vendor identity verification requests.
         </p>
       </div>
+
+      <DocumentAiReviewPanel />
 
       {/* Tabs */}
       <div className="flex overflow-x-auto gap-2 border-b border-gray-200">
