@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import {requestPreciseLocation} from '@/lib/location/precise-geolocation';
 import {gpsCandidate,manualCandidate,confirmCandidate,type Pin} from '@/lib/registration/v2-location';
 import {PROVINCES,districtsFor,addressArea,invalidateConfirmation,validateAddress,type AddressFields} from '@/lib/registration/v2-address';
-import {physicalDisclosure} from '@/lib/registration/v2-location-privacy';
+import {physicalDisclosure,type LocationDisclosure} from '@/lib/registration/v2-location-privacy';
 const disclosureLabels={en:'I agree that this sample business address and pin would be public after approval.',ta:'அனுமதிக்குப் பிறகு இந்த மாதிரி வணிக முகவரியும் வரைபட இடமும் பொதுவாகக் காட்டப்படலாம் என்பதை ஏற்கிறேன்.',si:'අනුමැතියෙන් පසු මෙම ආදර්ශ ව්‍යාපාර ලිපිනය හා සිතියම් සලකුණ පොදු විය හැකි බව පිළිගනිමි.'};
 const addressLabels={
  en:{province:'Province',district:'District',locality:'Town / village / city',address:'Sample physical address',choose:'Select',hint:'Enter fictional business details only. Locality is entered manually, not verified by a geocoder.',invalid:'Choose a matching province and district, enter a readable town and physical address, and confirm the pin.',valid:'Sample address and pin confirmed',edit:'Changing any address field requires confirmation again.'},
@@ -19,12 +19,15 @@ const labels={
  si:{open:'අන්තර්ක්‍රියාකාරී සිතියම විවෘත කරන්න',gps:'උපාංග GPS භාවිත කරන්න',busy:'ස්ථානය සොයමින්…',confirm:'ආදර්ශ ස්ථානය තහවුරු කරන්න',clear:'ස්ථානය ඉවත් කරන්න',help:'සිතියම ඔබන්න හෝ සලකුණ ගෙනයන්න. GPS විකල්පයි. මෙම පෙරදසුනේ පෞද්ගලික නිවසේ ලිපිනය තෝරන්න එපා.',privacy:'සිතියම් ටයිල් OpenStreetMap වෙතින් ලබාගන්නා අතර සිතියම් ප්‍රදේශය එම සේවාව සමඟ බෙදාගැනේ. SLBI කිසිවක් සුරකින්නේ හෝ යොමු කරන්නේ නැත.',error:'GPS නොලැබේ හෝ නිරවද්‍යතාව අඩුයි. සිතියමෙන් ස්ථානය තෝරන්න.',invalid:'ශ්‍රී ලංකාව තුළ ස්ථානයක් තෝරන්න.',ready:'පෙරදසුන සඳහා ස්ථානය තහවුරු කර ඇත',pending:'තෝරාගත් ස්ථානය තහවුරු කරන්න',empty:'ස්ථානයක් තෝරා නැත'}
 };
 const button='rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium disabled:opacity-50';
-export default function LocationPinPreview({lang,onValidChange}:{lang:keyof typeof labels;onValidChange:(valid:boolean)=>void}){
+export default function LocationPinPreview({lang,onValidChange,onDisclosureChange}:{lang:keyof typeof labels;onValidChange:(valid:boolean)=>void;onDisclosureChange?:(value:LocationDisclosure|null)=>void}){
  const t=labels[lang], [opened,setOpened]=useState(false),[pin,setPin]=useState<Pin|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<'error'|'invalid'|null>(null);
  const at=addressLabels[lang];
  const [fields,setFields]=useState<AddressFields>({province:'',district:'',locality:'',address:''});
  const [consent,setConsent]=useState(false);
- const valid=physicalDisclosure(fields,pin,consent)!==null;
+ const disclosure=physicalDisclosure(fields,pin,consent);
+ const valid=disclosure!==null;
+ const disclosureCallback=useRef(onDisclosureChange);disclosureCallback.current=onDisclosureChange;
+ useEffect(()=>{disclosureCallback.current?.(physicalDisclosure(fields,pin,consent));},[fields,pin,consent]);
  const canConfirm=pin!==null&&validateAddress(fields,confirmCandidate(pin))===null;
  useEffect(()=>{onValidChange(valid);},[valid,onValidChange]);
  function edit(patch:Partial<AddressFields>){setConsent(false);setFields(old=>({...old,...patch}));setPin(old=>invalidateConfirmation(old));}
