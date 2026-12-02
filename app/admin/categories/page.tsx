@@ -617,7 +617,7 @@ export default function AdminCategoriesPage() {
     category: Category;
     depth?: number;
     siblings?: Category[];
-  }) => {
+  }): React.ReactElement => {
     const isExpanded = expandedCategories[category.id];
     const hasSubcategories =
       category.subcategories && category.subcategories.length > 0;
@@ -841,7 +841,7 @@ export default function AdminCategoriesPage() {
   }: {
     category: Category;
     depth?: number;
-  }) => {
+  }): React.ReactElement => {
     const isExpanded = expandedCategories[category.id];
     const hasSubcategories =
       category.subcategories && category.subcategories.length > 0;
