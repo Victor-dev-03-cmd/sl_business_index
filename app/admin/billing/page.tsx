@@ -108,6 +108,7 @@ export default function AdminBillingPage() {
 
   const { data: subscriptions = [], isLoading: loading } = useQuery({
     queryKey: ["admin-subscriptions"],
+      enabled: activeTab === "revenue",
     queryFn: async () => {
       const { data, error } = await supabase
         .from("subscriptions")
@@ -120,6 +121,7 @@ export default function AdminBillingPage() {
 
   const { data: invoices = [] } = useQuery({
     queryKey: ["admin-invoices"],
+      enabled: activeTab === "revenue",
     queryFn: async () => {
       const { data, error } = await supabase
         .from("invoices")
@@ -132,6 +134,7 @@ export default function AdminBillingPage() {
 
   const { data: plans = [], isLoading: plansLoading } = useQuery({
     queryKey: ["admin-plans"],
+      enabled: activeTab === "plans" || showPlanDialog,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("subscription_plans")
@@ -144,6 +147,7 @@ export default function AdminBillingPage() {
 
   const { data: featureDefinitions = DEFAULT_FEATURES } = useQuery({
     queryKey: ["advanced-feature-definitions"],
+      enabled: activeTab === "plans" || showPlanDialog || showFeatureSettings,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("app_settings")
@@ -158,6 +162,7 @@ export default function AdminBillingPage() {
   const { data: announcements = [], isLoading: announcementsLoading } =
     useQuery({
       queryKey: ["admin-announcements"],
+      enabled: activeTab === "announcements" || showAnnouncementDialog,
       queryFn: async () => {
         const { data, error } = await supabase
           .from("announcements")
