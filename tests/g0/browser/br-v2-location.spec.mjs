@@ -197,3 +197,21 @@ test('primary registration entry reaches V2 for a new signed-in customer',async(
  await expect(page.getByRole('button',{name:'Continue',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Register Your Business',exact:true})).toHaveCount(0);
 });
+
+test('registration has no footer and step navigation restores the top viewport',async({page})=>{
+ const next=await locationStep(page);
+ await expect(page.locator('footer')).toHaveCount(0);
+ await page.getByRole('button',{name:'Online only',exact:true}).click();
+ await page.getByRole('checkbox',{name:'I confirm this business operates online only.'}).check();
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ await next.click();
+ await expect(page.getByRole('heading',{name:'Contact details',exact:true})).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(5);
+ await page.getByLabel('Owner / contact name *',{exact:true}).fill('Example Person');
+ await page.getByRole('button',{name:'Back',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Business location',exact:true})).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(5);
+ await next.click();
+ await expect(page.getByLabel('Owner / contact name *',{exact:true})).toHaveValue('Example Person');
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(5);
+});
