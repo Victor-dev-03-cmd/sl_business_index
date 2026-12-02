@@ -38,23 +38,24 @@ export default function AdminAnalyticsPage() {
         revenueRes,
         logsRes,
       ] = await Promise.all([
-        supabase.from("profiles").select("*", { count: "exact", head: true }),
+        supabase.from("profiles").select("id", { count: "exact", head: true }),
         supabase
           .from("businesses")
-          .select("*", { count: "exact", head: true })
+          .select("id", { count: "exact", head: true })
           .eq("status", "approved"),
         supabase
           .from("businesses")
-          .select("*", { count: "exact", head: true })
+          .select("id", { count: "exact", head: true })
           .eq("status", "pending"),
         supabase
           .from("verifications")
-          .select("*", { count: "exact", head: true })
+          .select("id", { count: "exact", head: true })
           .eq("status", "pending"),
         supabase.from("invoices").select("amount").eq("status", "paid"),
-        supabase.from("analytics_logs").select("created_at, event_type, city"),
+        supabase.from("analytics_logs").select("event_type, city"),
       ]);
 
+      if ([usersRes,businessesRes,pendingBizRes,verifRes,revenueRes,logsRes].some(result=>result.error)) throw Error("Analytics query failed");
       const totalRevenue =
         revenueRes.data?.reduce((acc, curr) => acc + (curr.amount || 0), 0) ||
         0;
