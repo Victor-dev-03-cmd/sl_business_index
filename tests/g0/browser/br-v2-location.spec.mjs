@@ -215,3 +215,31 @@ test('registration has no footer and step navigation restores the top viewport',
  await expect(page.getByLabel('Owner / contact name *',{exact:true})).toHaveValue('Example Person');
  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(5);
 });
+
+test('registration upload and navigation controls retain padding in both appearances',async({page})=>{
+ await page.goto('/register-business/v2-preview',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Business profile',exact:true})).toBeVisible();
+ const root=page.locator('.slbi-registration');
+ for(const theme of ['light','dark']){
+  await page.evaluate(value=>document.documentElement.dataset.slbiTheme=value,theme);
+  const dimensions=await root.evaluate(el=>{
+   const css=selector=>getComputedStyle(el.querySelector(selector));
+   const box=selector=>el.querySelector(selector).getBoundingClientRect();
+   const choose=css('.br-file-choose'),back=css('.br-step-actions > .br-secondary'),next=css('.br-step-actions > .br-primary');
+   const grid=css('.br-profile-uploads');
+   const cards=[...el.querySelectorAll('.br-profile-uploads > .br-file-card')].map(node=>node.getBoundingClientRect());
+   return {choosePadding:parseFloat(choose.paddingLeft),chooseFont:parseFloat(choose.fontSize),chooseHeight:box('.br-file-choose').height,backPadding:parseFloat(back.paddingLeft),nextPadding:parseFloat(next.paddingRight),backHeight:box('.br-step-actions > .br-secondary').height,nextHeight:box('.br-step-actions > .br-primary').height,gap:parseFloat(grid.gap),actualGap:cards[1].top>=cards[0].bottom?cards[1].top-cards[0].bottom:cards[1].left-cards[0].right,overflow:el.scrollWidth-el.clientWidth};
+  });
+  expect(dimensions.choosePadding).toBeGreaterThanOrEqual(12);
+  expect(dimensions.chooseFont).toBeLessThanOrEqual(12);
+  expect(dimensions.chooseHeight).toBeGreaterThanOrEqual(36);
+  expect(dimensions.backPadding).toBeGreaterThanOrEqual(12);
+  expect(dimensions.nextPadding).toBeGreaterThanOrEqual(12);
+  expect(dimensions.backHeight).toBeGreaterThanOrEqual(44);
+  expect(dimensions.nextHeight).toBeGreaterThanOrEqual(44);
+  expect(dimensions.gap).toBeGreaterThanOrEqual(14);
+  expect(dimensions.actualGap).toBeGreaterThanOrEqual(13);
+  expect(dimensions.overflow).toBeLessThanOrEqual(1);
+ }
+});
