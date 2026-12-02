@@ -173,7 +173,12 @@ test('P6 defers below-fold testimonials, report modal and non-Latin font preload
 });
 
 test('P7 protected dashboard requests are account-scoped and demand-driven',()=>{
- const admin=read('app/admin/dashboard/page.tsx');
+ const overview=read('app/admin/dashboard/page.tsx');
+ assert.match(overview,/queryKey:\["admin-command-center",uid,account\?\.role,days\]/);
+ assert.match(overview,/enabled:staff&&!management/);
+ assert.match(overview,/dynamic\(\(\)=>import\("\.\/LegacyBusinessManagement"\)/);
+ assert.match(overview,/if\(management\)return/);
+ const admin=read('app/admin/dashboard/LegacyBusinessManagement.tsx');
  assert.match(admin,/queryKey: \["admin-businesses", uid, filter\]/);
  assert.match(admin,/queryKey: \["admin-featured-ids", uid\]/);
  assert.match(admin,/queryKey: \["admin-stats", uid\]/);
