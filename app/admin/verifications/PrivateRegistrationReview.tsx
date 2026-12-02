@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {supabase} from '@/lib/supabaseClient';
 type Summary={id:string;name:string;category:string;registered:boolean;receivedAt:string;decision:string|null};
-type Detail={id:string;payload:Record<string,unknown>;slots:{key:string;mime:string;bytes:number}[];decision:string|null};
+type Detail={id:string;payload:Record<string,unknown>;slots:{key:string;mime:string;bytes:number}[];decision:string|null;scanReport?:{status:string;score:number;maxScore:number;official_verification:string;documents?:{family:string;status:string;reason:string;checks?:Record<string,string>}[]}|null};
 const fieldLabels:Record<string,string>={business:'Business name',category:'Category',description:'Description',owner:'Contact name',email:'Email',phone:'Phone',website:'Website',hours:'Hours',identifier:'BR / NIC reference',tinNumber:'TIN',plan:'Requested plan',annual:'Annual preference',registered:'Registered business',location:'Location',branches:'Branch locations'};
 const decisionLabels:Record<string,string>={EVIDENCE_REVIEWED:'Evidence reviewed',CORRECTION_REQUIRED:'Correction required'};
 export default function PrivateRegistrationReview(){
@@ -52,6 +52,7 @@ export default function PrivateRegistrationReview(){
  {items.length>=25&&<button type="button" disabled={busy} onClick={()=>void load(true)} className="rounded border px-3 py-2">Load more</button>}
  {detail&&<div className="space-y-3 rounded border p-4"><div className="flex justify-between"><strong>Private application</strong><button type="button" onClick={()=>setDetail(null)}>Close</button></div>
  <dl className="grid gap-3 sm:grid-cols-2">{Object.entries(fieldLabels).map(([k,label])=><div key={k} className="min-w-0"><dt className="text-xs text-gray-500">{label}</dt><dd className="break-words whitespace-pre-wrap">{typeof detail.payload[k]==='object'?JSON.stringify(detail.payload[k]):String(detail.payload[k]??'—')}</dd></div>)}</dl>
+ {detail.scanReport&&<section className="space-y-2 rounded-lg border p-3"><strong>Document AI — field consistency</strong><p>Matched checks: {detail.scanReport.score} / {detail.scanReport.maxScore}</p><p className="text-xs text-gray-600">Official authenticity not verified. Identity, ownership and final approval require staff review.</p>{detail.scanReport.documents?.map((d,i)=><div key={i} className="rounded border p-2"><p>{d.family} · {d.status}</p>{Object.entries(d.checks??{}).map(([key,value])=><p key={key} className="text-xs">{key.replaceAll("_"," ")}: {value}</p>)}</div>)}</section>}
  <p className="text-xs text-gray-600">Unscanned files are downloaded as binary attachments, not displayed inline.</p>
  <div className="flex flex-wrap gap-2">{detail.slots.map(s=><button type="button" key={s.key} disabled={busy} className="rounded border px-3 py-2" onClick={()=>void download(s.key)}>{s.key} · {Math.ceil(s.bytes/1024)} KB</button>)}</div>
  {detail.decision?<p>{decisionLabels[detail.decision]}</p>:<div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className="rounded border px-3 py-2" onClick={()=>void record('CORRECTION_REQUIRED')}>Record correction required</button><button type="button" disabled={busy} className="rounded border px-3 py-2" onClick={()=>void record('EVIDENCE_REVIEWED')}>Record evidence reviewed</button></div>}</div>}
