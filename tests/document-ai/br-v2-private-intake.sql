@@ -57,11 +57,11 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('fixture.uid','00000000-0000-4000-8000-000000000002',true);
-DO $BEGIN
+DO $$BEGIN
  IF public.slbi_br_v2_staff_list() IS NOT NULL OR public.slbi_br_v2_staff_detail('00000000-0000-4000-8000-000000000011') IS NOT NULL OR public.slbi_br_v2_staff_object('00000000-0000-4000-8000-000000000011','proof') IS NOT NULL OR public.slbi_br_v2_staff_record_review('00000000-0000-4000-8000-000000000011','EVIDENCE_REVIEWED') THEN RAISE EXCEPTION 'vendor staff bypass'; END IF;
-END$;
+END$$;
 SELECT set_config('fixture.uid','00000000-0000-4000-8000-000000000004',true);
-DO $DECLARE d jsonb;BEGIN
+DO $$DECLARE d jsonb;BEGIN
  d:=public.slbi_br_v2_staff_list();
  IF jsonb_array_length(d)<>1 OR d::text LIKE '%SAMPLE-ONLY%' THEN RAISE EXCEPTION 'queue projection invalid'; END IF;
  d:=public.slbi_br_v2_staff_detail('00000000-0000-4000-8000-000000000011');
@@ -70,7 +70,7 @@ DO $DECLARE d jsonb;BEGIN
  IF NOT EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id='br-v2-private-intake') THEN RAISE EXCEPTION 'staff cannot read submitted object'; END IF;
  IF NOT public.slbi_br_v2_staff_record_review('00000000-0000-4000-8000-000000000011','EVIDENCE_REVIEWED') THEN RAISE EXCEPTION 'staff review denied'; END IF;
  IF public.slbi_br_v2_staff_record_review('00000000-0000-4000-8000-000000000011','CORRECTION_REQUIRED') THEN RAISE EXCEPTION 'duplicate decision accepted'; END IF;
-END$;
+END$$;
 RESET ROLE;
 
 ROLLBACK;
