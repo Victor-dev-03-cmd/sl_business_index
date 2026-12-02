@@ -17,3 +17,7 @@ GRANT USAGE ON SCHEMA storage TO authenticated,anon;
 GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO authenticated,anon;
 -- Deliberately broad existing policies: new restrictive policies must contain the new bucket.
 CREATE POLICY fixture_broad ON storage.objects FOR ALL TO authenticated,anon USING(true) WITH CHECK(true);
+
+CREATE TABLE public.profiles(id uuid PRIMARY KEY REFERENCES auth.users(id),role text NOT NULL);
+INSERT INTO auth.users VALUES('00000000-0000-4000-8000-000000000004',now());
+INSERT INTO public.profiles VALUES('00000000-0000-4000-8000-000000000001','vendor'),('00000000-0000-4000-8000-000000000002','vendor'),('00000000-0000-4000-8000-000000000004','admin');
