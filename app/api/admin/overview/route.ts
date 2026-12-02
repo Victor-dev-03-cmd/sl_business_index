@@ -22,7 +22,7 @@ export async function GET(request:Request){
   const [users,businesses,traffic,verification,reviews,subscriptions]=await Promise.all([
    client.from('profiles').select('role,created_at',{count:'exact'}).limit(MAX_ROWS).abortSignal(request.signal),
    client.from('businesses').select('status,category,city,created_at',{count:'exact'}).limit(MAX_ROWS).abortSignal(request.signal),
-   client.from('analytics_logs').select('event_type,city,created_at',{count:'exact'}).gte('created_at',window.start).lt('created_at',window.end).limit(MAX_ROWS).abortSignal(request.signal),
+   profile.role==='admin'?client.from('analytics_logs').select('event_type,city,created_at',{count:'exact'}).gte('created_at',window.start).lt('created_at',window.end).limit(MAX_ROWS).abortSignal(request.signal):Promise.resolve({data:null,count:null,error:'Platform traffic is not available to this role'}),
    client.from('verifications').select('id',{count:'exact',head:true}).eq('status','pending').abortSignal(request.signal),
    client.from('reviews').select('id',{count:'exact',head:true}).eq('moderation_status','pending').abortSignal(request.signal),
    client.from('subscriptions').select('id',{count:'exact',head:true}).eq('status','active').abortSignal(request.signal),
@@ -37,7 +37,7 @@ export async function GET(request:Request){
    totals:{users:exact(users),businesses:exact(businesses),vendors:u?u.filter(row=>row.role==='vendor').length:null,approved:countStatus('approved'),pending:countStatus('pending'),rejected:countStatus('rejected'),other:b?b.filter(row=>!['approved','pending','rejected'].includes(row.status)).length:null,verifications:exact(verification),reviews:exact(reviews),activeSubscriptions:exact(subscriptions),views:views?.length??null},
    series:{users:dailyCounts(u,window.days),businesses:dailyCounts(b,window.days),views:dailyCounts(views,window.days)},
    categories:topGroups(approved,'category'),cities:topGroups(approved,'city'),events,
-   incomplete:[...(!u?['User breakdown']:[]),...(!b?['Business breakdown']:[]),...(!t?['Traffic breakdown']:[])],
+   incomplete:[...(!u?['User breakdown']:[]),...(!b?['Business breakdown']:[]),...(!t?[profile.role==='admin'?'Traffic breakdown':'Traffic (role restricted)']:[])],
   });
  }catch{return reply(503,{error:'Dashboard data temporarily unavailable.'});}
 }
