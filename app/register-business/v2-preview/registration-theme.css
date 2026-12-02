@@ -1,5 +1,5 @@
 /* Registration V2 only. Follow the existing site appearance preference, not a separate toggle. */
-.slbi-registration {
+.slbi-registration.slbi-registration {
   --br-page: #f5f5f7;
   --br-card: #fff;
   --br-soft: #f3f4f6;
@@ -42,27 +42,27 @@ html[data-slbi-theme="dark"] .slbi-registration {
   color-scheme: dark;
 }
 /* Inter first for Latin; the bundled Noto faces supply Tamil/Sinhala glyphs. */
-.slbi-registration :where(h1,h2,h3,h4,p,span,label,legend,button,input,textarea,select,option,summary,strong,a) { font-family: inherit; }
-.slbi-registration :is(h1,h2) { font-weight: 500; letter-spacing: -0.025em; }
-.slbi-registration :is(h3,strong,b,.font-bold,.font-semibold,.font-extrabold,.font-black) { font-weight: 500; }
-.slbi-registration :is(input,textarea,select,button) { font-weight: 400; }
-.slbi-registration label { font-weight: 400; }
-.slbi-registration :is(.bg-white,.bg-popover) { background-color: var(--br-card) !important; }
-.slbi-registration :is(.bg-neutral-50,.bg-neutral-100,.bg-gray-50,.bg-gray-100) { background-color: var(--br-soft) !important; }
-.slbi-registration :is(.border-neutral-200,.border-gray-200,.border-neutral-100,.border-gray-100) { border-color: var(--br-border) !important; }
-.slbi-registration :is(.border-neutral-300,.border-gray-300) { border-color: var(--br-field-border) !important; }
-.slbi-registration :is(.text-neutral-950,.text-neutral-900,.text-neutral-800,.text-gray-900,.text-gray-800,.text-foreground) { color: var(--br-text) !important; }
-.slbi-registration :is(.text-neutral-700,.text-neutral-600,.text-neutral-500,.text-gray-700,.text-gray-600,.text-gray-500,.text-muted-foreground) { color: var(--br-muted) !important; }
-.slbi-registration :is(.text-neutral-400,.text-gray-400) { color: var(--br-subtle) !important; }
-.slbi-registration :is(.text-orange-700,.text-orange-800,.text-orange-900,.text-brand-dark) { color: var(--br-accent) !important; }
-.slbi-registration :is(.text-red-700,.text-red-500) { color: var(--br-error) !important; }
-.slbi-registration :is(.bg-orange-50,[class~="!bg-orange-50"]) { background-color: var(--br-selected) !important; }
-.slbi-registration :is(.border-orange-200,.border-orange-600,[class~="!border-orange-600"]) { border-color: var(--br-accent-border) !important; }
-.slbi-registration :is(.bg-neutral-900,.bg-neutral-950) { background-color: var(--br-action) !important; color: var(--br-action-text) !important; }
-.slbi-registration :is(button,a).bg-neutral-900:not(:disabled):hover,
-.slbi-registration :is(button,a).bg-neutral-950:not(:disabled):hover { background-color: var(--br-action-hover) !important; }
-.slbi-registration button:not(:disabled):is(.hover\:bg-neutral-50,.hover\:bg-neutral-100):hover { background-color: var(--br-soft) !important; }
-.slbi-registration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select) {
+.slbi-registration.slbi-registration :where(h1,h2,h3,h4,p,span,label,legend,button,input,textarea,select,option,summary,strong,a) { font-family: inherit; }
+.slbi-registration.slbi-registration :is(h1,h2) { font-weight: 500; letter-spacing: -0.025em; }
+.slbi-registration.slbi-registration :is(h3,strong,b,.font-bold,.font-semibold,.font-extrabold,.font-black) { font-weight: 500; }
+.slbi-registration.slbi-registration :is(input,textarea,select,button) { font-weight: 400; }
+.slbi-registration.slbi-registration label { font-weight: 400; }
+.slbi-registration.slbi-registration :is(.bg-white,.bg-popover) { background-color: var(--br-card) !important; }
+.slbi-registration.slbi-registration :is(.bg-neutral-50,.bg-neutral-100,.bg-gray-50,.bg-gray-100) { background-color: var(--br-soft) !important; }
+.slbi-registration.slbi-registration :is(.border-neutral-200,.border-gray-200,.border-neutral-100,.border-gray-100) { border-color: var(--br-border) !important; }
+.slbi-registration.slbi-registration :is(.border-neutral-300,.border-gray-300) { border-color: var(--br-field-border) !important; }
+.slbi-registration.slbi-registration :is(.text-neutral-950,.text-neutral-900,.text-neutral-800,.text-gray-900,.text-gray-800,.text-foreground) { color: var(--br-text) !important; }
+.slbi-registration.slbi-registration :is(.text-neutral-700,.text-neutral-600,.text-neutral-500,.text-gray-700,.text-gray-600,.text-gray-500,.text-muted-foreground) { color: var(--br-muted) !important; }
+.slbi-registration.slbi-registration :is(.text-neutral-400,.text-gray-400) { color: var(--br-subtle) !important; }
+.slbi-registration.slbi-registration :is(.text-orange-700,.text-orange-800,.text-orange-900,.text-brand-dark) { color: var(--br-accent) !important; }
+.slbi-registration.slbi-registration :is(.text-red-700,.text-red-500) { color: var(--br-error) !important; }
+.slbi-registration.slbi-registration :is(.bg-orange-50,[class~="!bg-orange-50"]) { background-color: var(--br-selected) !important; }
+.slbi-registration.slbi-registration :is(.border-orange-200,.border-orange-600,[class~="!border-orange-600"]) { border-color: var(--br-accent-border) !important; }
+.slbi-registration.slbi-registration :is(.bg-neutral-900,.bg-neutral-950) { background-color: var(--br-action) !important; color: var(--br-action-text) !important; }
+.slbi-registration.slbi-registration :is(button,a).bg-neutral-900:not(:disabled):hover,
+.slbi-registration.slbi-registration :is(button,a).bg-neutral-950:not(:disabled):hover { background-color: var(--br-action-hover) !important; }
+.slbi-registration.slbi-registration button:not(:disabled):is(.hover\:bg-neutral-50,.hover\:bg-neutral-100):hover { background-color: var(--br-soft) !important; }
+.slbi-registration.slbi-registration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select) {
   background-color: var(--br-input) !important;
   color: var(--br-text) !important;
   border-color: var(--br-field-border) !important;
@@ -72,29 +72,29 @@ html[data-slbi-theme="dark"] .slbi-registration {
   padding-inline: 12px;
   line-height: 1.5;
 }
-.slbi-registration textarea { padding-block: 10px; }
-.slbi-registration :is(input,textarea)::placeholder { color: var(--br-subtle) !important; }
-.slbi-registration select:not([multiple]):not([size]):not(.appearance-none):not([data-slbi-custom-arrow]) {
+.slbi-registration.slbi-registration textarea { padding-block: 10px; }
+.slbi-registration.slbi-registration :is(input,textarea)::placeholder { color: var(--br-subtle) !important; }
+.slbi-registration.slbi-registration select:not([multiple]):not([size]):not(.appearance-none):not([data-slbi-custom-arrow]) {
   padding-inline-end: 38px !important;
   background-size: 16px 16px !important;
   background-position: right 12px center !important;
 }
-.slbi-registration select:disabled { opacity: .6; cursor: not-allowed; }
-.slbi-registration select option { background-color: var(--br-input); color: var(--br-text); }
-.slbi-registration input[type="file"] { color: var(--br-muted); }
-.slbi-registration input[type="file"]::file-selector-button { background: var(--br-soft); color: var(--br-text); font-weight: 400; min-height: 36px; }
-.slbi-registration .slbi-registration-category > .relative > button { min-height: 44px; margin-top: 0; border-radius: 10px; background: var(--br-input) !important; color: var(--br-text) !important; border-color: var(--br-field-border) !important; }
-.slbi-registration .slbi-registration-category > label { margin-bottom: 8px; color: var(--br-text) !important; }
-.slbi-registration .slbi-registration-category [cmdk-root] { background: var(--br-card); color: var(--br-text); }
-.slbi-registration .slbi-registration-category [cmdk-input] { border: 0 !important; border-radius: 0; background: transparent !important; padding-inline: 4px; }
-.slbi-registration .slbi-registration-category [cmdk-item] { border-radius: 7px; color: var(--br-text) !important; font-weight: 400; }
-.slbi-registration .slbi-registration-category [cmdk-item]:is(:hover,[aria-selected="true"],[data-selected="true"]) { background: var(--br-selected) !important; }
-.slbi-registration .slbi-registration-category [cmdk-item] .text-brand-dark { color: var(--br-accent) !important; }
-.slbi-registration .slbi-registration-chevron { color: var(--br-muted); opacity: 1; transition: transform 140ms ease; }
-.slbi-registration [aria-expanded="true"] > .slbi-registration-chevron { transform: rotate(180deg); }
-.slbi-registration summary { font-weight: 400; }
+.slbi-registration.slbi-registration select:disabled { opacity: .6; cursor: not-allowed; }
+.slbi-registration.slbi-registration select option { background-color: var(--br-input); color: var(--br-text); }
+.slbi-registration.slbi-registration input[type="file"] { color: var(--br-muted); }
+.slbi-registration.slbi-registration input[type="file"]::file-selector-button { background: var(--br-soft); color: var(--br-text); font-weight: 400; min-height: 36px; }
+.slbi-registration.slbi-registration .slbi-registration-category > .relative > button { min-height: 44px; margin-top: 0; border-radius: 10px; background: var(--br-input) !important; color: var(--br-text) !important; border-color: var(--br-field-border) !important; }
+.slbi-registration.slbi-registration .slbi-registration-category > label { margin-bottom: 8px; color: var(--br-text) !important; }
+.slbi-registration.slbi-registration .slbi-registration-category [cmdk-root] { background: var(--br-card); color: var(--br-text); }
+.slbi-registration.slbi-registration .slbi-registration-category [cmdk-input] { border: 0 !important; border-radius: 0; background: transparent !important; padding-inline: 4px; }
+.slbi-registration.slbi-registration .slbi-registration-category [cmdk-item] { border-radius: 7px; color: var(--br-text) !important; font-weight: 400; }
+.slbi-registration.slbi-registration .slbi-registration-category [cmdk-item]:is(:hover,[aria-selected="true"],[data-selected="true"]) { background: var(--br-selected) !important; }
+.slbi-registration.slbi-registration .slbi-registration-category [cmdk-item] .text-brand-dark { color: var(--br-accent) !important; }
+.slbi-registration.slbi-registration .slbi-registration-chevron { color: var(--br-muted); opacity: 1; transition: transform 140ms ease; }
+.slbi-registration.slbi-registration [aria-expanded="true"] > .slbi-registration-chevron { transform: rotate(180deg); }
+.slbi-registration.slbi-registration summary { font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { .slbi-registration .slbi-registration-chevron { transition: none; } }
 @media (max-width: 639px) {
   /* Avoid Safari's automatic zoom when a form field receives focus. */
-  .slbi-registration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select) { font-size: 16px; }
+  .slbi-registration.slbi-registration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select) { font-size: 16px; }
 }
