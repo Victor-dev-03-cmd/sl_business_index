@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useId,useRef,useState,type ReactNode,type ChangeEvent} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode,type ChangeEvent} from 'react';
 import CategorySelector from '@/components/CategorySelector';
 import {submitPrivateRegistration} from '@/lib/registration/v2-private-intake';
 import type {LocationDisclosure} from '@/lib/registration/v2-location-privacy';
@@ -58,6 +58,7 @@ export default function Wizard({intakeEnabled=false,tinRequired=false}:{intakeEn
  const applicationId=useRef<string|null>(null);
  const submitLock=useRef(false);
  const heading=useRef<HTMLHeadingElement>(null);
+ const previousView=useRef({step,finished});
  const t=copy[lang],x=extra[lang],ic=intakeCopy[lang],locations=[t.physical,t.online,t.service,t.home],kind=LOCATION_KINDS[location];
  const steps=[t.steps[0],t.steps[1],t.steps[2],t.steps[3],x.plan,t.steps[4],t.steps[5]];
  const titles=[t.identity,t.profile,t.location,t.contact,x.choose,t.evidence,intakeEnabled?({en:"Review your application",ta:"விண்ணப்பத்தை மீளாய்வு செய்க",si:"ඔබේ අයදුම්පත සමාලෝචනය කරන්න"})[lang]:t.review];
@@ -75,9 +76,17 @@ export default function Wizard({intakeEnabled=false,tinRequired=false}:{intakeEn
  }
  function advance(){if(!valid[step]){setAttempted(true);return;}if(step===6){if(intakeEnabled)void submit();else setFinished(true);}else navigate(step+1);}
  function restart(){if(intakeEnabled)return;setDraft({...empty});setFiles({logo:null,cover:null,proof:null,tin:null,portrait:null});setRegistered(true);setLocation(0);setLocationValid(false);setLocationVisited(false);setPlanVisited(false);setPlan('Basic');setAnnual(false);setBranchCount(0);setBranchesReady(true);setFinished(false);navigate(0);}
- useEffect(()=>{if(step!==0||finished)heading.current?.focus({preventScroll:true});},[step,finished]);
+ // Reset only after an actual step transition, including Back and receipt.
+ // Layout effect runs after the new step's DOM is committed, before paint.
+ useLayoutEffect(()=>{
+  const previous=previousView.current;
+  previousView.current={step,finished};
+  if(previous.step===step&&previous.finished===finished)return;
+  heading.current?.focus({preventScroll:true});
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+ },[step,finished]);
  const input=(key:keyof Draft,label:string,type='text',maxLength=160)=><Field label={label}><input className={field} type={type} value={draft[key]} maxLength={maxLength} autoComplete="off" onChange={e=>change(key,e.target.value)}/></Field>;
- return <main lang={lang} className="slbi-registration min-h-[calc(100dvh-80px)] px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
+ return <main lang={lang} className="slbi-registration min-h-[calc(100dvh-80px)] px-4 pb-8 pt-6 sm:px-6 sm:pt-10">
  <div className="mx-auto max-w-[1000px]">
  <header className="mb-6 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-orange-600"/><span className="text-sm font-medium tracking-tight">{x.brand}</span><span className="text-xs text-neutral-500">/ V2</span></div><div className="flex gap-1 rounded-xl border border-neutral-200 bg-white p-1">{(['en','ta','si'] as const).map((l,i)=><button key={l} type="button" aria-pressed={lang===l} onClick={()=>setLang(l)} className="br-segment min-h-9 rounded-lg px-2.5 text-xs">{['English','தமிழ்','සිංහල'][i]}</button>)}</div></header>
  <div className="mb-5"><h1 className="text-2xl font-medium tracking-tight sm:text-[30px] sm:leading-tight">{t.title}</h1><p className="mt-1.5 text-sm text-neutral-600">{x.intro}</p></div>

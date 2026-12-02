@@ -210,3 +210,7 @@ html[data-slbi-theme="dark"] .slbi-registration {
   box-shadow: 0 0 0 1000px var(--br-input) inset !important;
   color: var(--br-text) !important;
 }
+
+/* Form height changes must not let browser scroll anchoring preserve a removed bottom control. */
+html:has(.slbi-registration), body:has(.slbi-registration) { overflow-anchor: none; }
+.slbi-registration { overflow-anchor: none; }
