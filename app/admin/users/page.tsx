@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect } from "react";
+import { useUser } from "@/lib/hooks/useUser";
 import { supabase } from "@/lib/supabaseClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,7 +10,6 @@ import {
   Search,
   User,
   Ban,
-  CheckCircle,
   Shield,
   Calendar,
   ChevronLeft,
@@ -26,47 +26,69 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 
 interface Profile {
   id: string;
-  full_name: string;
-  username: string;
-  role: string;
+  full_name: string | null;
+  username: string | null;
+  role: string | null;
   email?: string;
-  created_at: string;
-  status?: "active" | "suspended";
-  last_sign_in?: string;
+  created_at: string | null;
+
 }
 
 export default function AdminUsersPage() {
   const queryClient = useQueryClient();
+  const {data:user}=useUser();
+  const uid=user?.id;
+  const staff=user?.role==="admin"||user?.role==="ceo";
   const [search, setSearch] = useState("");
+  const [debouncedSearch,setDebouncedSearch]=useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const itemsPerPage = 10;
-
-  const { data: profiles = [], isLoading: loading } = useQuery({
-    queryKey: ["admin-profiles"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      return data.map((p) => ({
-        ...p,
-        status: p.status || "active",
-      })) as Profile[];
+  useEffect(()=>{
+    const timeout=window.setTimeout(()=>{setDebouncedSearch(search.trim());setCurrentPage(1);},300);
+    return ()=>window.clearTimeout(timeout);
+  },[search]);
+  const {data: result, isLoading: loading, isError, refetch, isFetching}=useQuery({
+    queryKey:["admin-profiles",uid,debouncedSearch,roleFilter,currentPage],
+    enabled:!!uid&&staff,
+    queryFn:async({signal})=>{
+      let query=supabase.from("profiles").select("id,full_name,username,role,created_at",{count:"exact"});
+      if(debouncedSearch){
+        // Escape LIKE wildcards and quote the PostgREST operand; never interpolate raw filter grammar.
+        const escaped=debouncedSearch.replace(/[\\%_]/g,m=>"\\"+m);
+        const operand='"%'+escaped.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'%"';
+        query=query.or(["full_name","username","email"].map(column=>column+".ilike."+operand).join(","));
+      }
+      if(roleFilter==="admin")query=query.in("role",["admin","ceo"]);
+      else if(roleFilter!=="all")query=query.eq("role",roleFilter);
+      const from=(currentPage-1)*itemsPerPage;
+      const {data,error,count}=await query.order("created_at",{ascending:false,nullsFirst:false}).order("id",{ascending:true}).range(from,from+itemsPerPage-1).abortSignal(signal);
+      if(error||count===null)throw error||Error("Profile count unavailable");
+      return {profiles:(data??[]) as Profile[],count};
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime:60_000,
+    retry:false,
   });
+  const {data: totals}=useQuery({
+    queryKey:["admin-profile-counts",uid],
+    enabled:!!uid&&staff,
+    queryFn:async({signal})=>{
+      const count=()=>supabase.from("profiles").select("id",{count:"exact",head:true});
+      const [all,vendors,admins]=await Promise.all([count().abortSignal(signal),count().eq("role","vendor").abortSignal(signal),count().in("role",["admin","ceo"]).abortSignal(signal)]);
+      if([all,vendors,admins].some(r=>r.error||r.count===null))throw Error("Profile counts unavailable");
+      return {all:all.count!,vendors:vendors.count!,admins:admins.count!};
+    },
+    staleTime:60_000,retry:false,
+  });
+  const paginatedProfiles=result?.profiles??[];
+  const filteredCount=result?.count??0;
+  const totalPages=Math.max(1,Math.ceil(filteredCount/itemsPerPage));
+  useEffect(()=>{if(result&&currentPage>totalPages)setCurrentPage(totalPages);},[result,currentPage,totalPages]);
 
   const updateRoleMutation = useMutation({
     mutationFn: async ({
@@ -84,7 +106,8 @@ export default function AdminUsersPage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-profiles",uid] });
+      queryClient.invalidateQueries({ queryKey: ["admin-profile-counts",uid] });
       toast.success("User role updated successfully");
     },
     onError: () => {
@@ -92,81 +115,12 @@ export default function AdminUsersPage() {
     },
   });
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      setSelectedIds(paginatedProfiles.map((p) => p.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
-
-  const handleSelectOne = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
-    );
-  };
-
-  const handleBulkStatusChange = async (newStatus: "active" | "suspended") => {
-    if (
-      !confirm(
-        `Are you sure you want to ${newStatus} ${selectedIds.length} users?`,
-      )
-    )
-      return;
-
-    const { error } = await supabase
-      .from("profiles")
-      .update({ status: newStatus })
-      .in("id", selectedIds);
-
-    if (error) {
-      toast.error(`Error updating users status to ${newStatus}`);
-    } else {
-      setSelectedIds([]);
-      toast.success(
-        `Successfully updated ${selectedIds.length} users to ${newStatus}`,
-      );
-      queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
-    }
-  };
-
   const updateRole = (userId: string, newRole: string) => {
     updateRoleMutation.mutate({ userId, newRole });
   };
 
-  const toggleStatus = async (userId: string, currentStatus: string) => {
-    const newStatus = currentStatus === "active" ? "suspended" : "active";
-    // This is a local toggle in the current UI, but we could also make it a mutation
-    // For now keeping it consistent with the previous local update but using queryClient to update cache
-    queryClient.setQueryData(["admin-profiles"], (old: Profile[] | undefined) =>
-      old ? old.map((p) => (p.id === userId ? { ...p, status: newStatus } : p)) : [],
-    );
-  };
-
-  // Filtering Logic
-  const filteredProfiles = useMemo(() => {
-    return profiles.filter((p) => {
-      const matchesSearch =
-        p.full_name.toLowerCase().includes(search.toLowerCase()) ||
-        p.username.toLowerCase().includes(search.toLowerCase()) ||
-        (p.email ? p.email.toLowerCase().includes(search.toLowerCase()) : false);
-
-      const matchesRole = roleFilter === "all" || p.role === roleFilter;
-      const matchesStatus = statusFilter === "all" || p.status === statusFilter;
-
-      return matchesSearch && matchesRole && matchesStatus;
-    });
-  }, [profiles, search, roleFilter, statusFilter]);
-
-  // Pagination Logic
-  const totalPages = Math.ceil(filteredProfiles.length / itemsPerPage);
-  const paginatedProfiles = filteredProfiles.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
-  );
-
-  const getRoleBadge = (role: string) => {
-    switch (role.toLowerCase()) {
+  const getRoleBadge = (role: string | null) => {
+    switch (role?.toLowerCase()) {
       case "admin":
       case "ceo":
         return (
@@ -189,44 +143,32 @@ export default function AdminUsersPage() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    return status === "active" ? (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-sand/20 text-brand-gold border border-brand-sand/30">
-        <span className="w-1.5 h-1.5 rounded-full bg-brand-gold"></span> Active
-      </span>
-    ) : (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-100">
-        <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span> Suspended
-      </span>
-    );
-  };
-
   // Stats Calculation
   const stats = [
     {
       label: "Total Users",
-      value: profiles.length,
+      value: totals?.all ?? "—",
       icon: User,
       color: "text-blue-600",
       bg: "bg-blue-50",
     },
     {
       label: "Vendors",
-      value: profiles.filter((p) => p.role === "vendor").length,
+      value: totals?.vendors ?? "—",
       icon: ShieldCheck,
       color: "text-brand-dark",
       bg: "bg-brand-sand/20",
     },
     {
       label: "Admins",
-      value: profiles.filter((p) => ["admin", "ceo"].includes(p.role)).length,
+      value: totals?.admins ?? "—",
       icon: Shield,
       color: "text-purple-600",
       bg: "bg-purple-50",
     },
     {
       label: "Suspended",
-      value: profiles.filter((p) => p.status === "suspended").length,
+      value: "—",
       icon: Ban,
       color: "text-red-600",
       bg: "bg-red-50",
@@ -291,7 +233,7 @@ export default function AdminUsersPage() {
                 <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-brand-blue transition-colors pointer-events-none" />
                 <select
                   value={roleFilter}
-                  onChange={(e) => setRoleFilter(e.target.value)}
+                  onChange={(e) => {setRoleFilter(e.target.value);setCurrentPage(1);}}
                   className="bg-white border border-gray-300 rounded-[6px] pl-10 pr-10 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-brand-blue/5 focus:border-brand-blue appearance-none cursor-pointer hover:border-gray-300 transition-all min-w-[160px] shadow-sm w-full md:w-auto"
                 >
                   <option value="all">All Roles</option>
@@ -305,8 +247,9 @@ export default function AdminUsersPage() {
               <div className="relative group w-full md:w-auto">
                 <AlertCircle className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-brand-blue transition-colors pointer-events-none" />
                 <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  value="all"
+                  disabled
+                  title="Account suspension is not connected to a verified backend."
                   className="bg-white border border-gray-300 rounded-[6px] pl-10 pr-10 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-brand-blue/5 focus:border-brand-blue appearance-none cursor-pointer hover:border-gray-300 transition-all min-w-[160px] shadow-sm w-full md:w-auto"
                 >
                   <option value="all">All Status</option>
@@ -329,36 +272,10 @@ export default function AdminUsersPage() {
           </div>
         </div>
 
+        <p className="text-xs text-gray-500" role="status">Account suspension is unavailable until a verified backend is connected. Role management remains available.</p>
         {/* Users Table */}
         <div className="bg-white rounded-[6px] border border-gray-300 shadow-xl overflow-hidden relative">
-          {selectedIds.length > 0 && (
-            <div className="bg-brand-dark/5 border-b border-gray-200 px-8 py-3 flex items-center justify-between animate-in fade-in slide-in-from-top-2">
-              <span className="text-sm font-medium text-brand-dark">
-                {selectedIds.length} users selected
-              </span>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => handleBulkStatusChange("active")}
-                  className="flex items-center gap-2 bg-green-50 text-green-700 px-4 py-1.5 rounded-[6px] text-xs font-bold hover:bg-green-600 hover:text-white transition-all border border-green-100 shadow-sm"
-                >
-                  <CheckCircle size={14} /> Activate Selected
-                </button>
-                <button
-                  onClick={() => handleBulkStatusChange("suspended")}
-                  className="flex items-center gap-2 bg-red-50 text-red-600 px-4 py-1.5 rounded-[6px] text-xs font-bold hover:bg-red-600 hover:text-white transition-all border border-red-100 shadow-sm"
-                >
-                  <Ban size={14} /> Suspend Selected
-                </button>
-                <button
-                  onClick={() => setSelectedIds([])}
-                  className="text-xs font-medium text-gray-500 hover:text-gray-700 ml-2"
-                >
-                  Clear Selection
-                </button>
-              </div>
-            </div>
-          )}
-          {loading ? (
+          {isError ? <div role="alert" className="p-8 text-sm text-gray-700">Could not load users. <button type="button" onClick={()=>void refetch()} className="underline">Retry</button></div> : loading ? (
             <div className="p-0">
               <div className="border-b border-gray-300 bg-gray-50/50 p-4 grid grid-cols-5 gap-4">
                 {[...Array(5)].map((_, i) => (
@@ -405,7 +322,7 @@ export default function AdminUsersPage() {
                 onClick={() => {
                   setSearch("");
                   setRoleFilter("all");
-                  setStatusFilter("all");
+                  setCurrentPage(1);
                 }}
                 className="mt-6 text-brand-dark font-medium hover:text-brand-blue text-sm"
               >
@@ -418,17 +335,6 @@ export default function AdminUsersPage() {
                 <table className="w-full min-w-[750px] text-left border-collapse">
                   <thead>
                     <tr className="bg-gray-200 border-b border-gray-300">
-                      <th className="px-6 py-4 w-10">
-                        <input
-                          type="checkbox"
-                          className="rounded-[4px] border-gray-300 text-brand-blue focus:ring-brand-blue/20 cursor-pointer"
-                          onChange={handleSelectAll}
-                          checked={
-                            selectedIds.length === paginatedProfiles.length &&
-                            paginatedProfiles.length > 0
-                          }
-                        />
-                      </th>
                       <th className="px-6 py-4 text-xs text-gray-800 uppercase tracking-wider">
                         User Details
                       </th>
@@ -450,20 +356,12 @@ export default function AdminUsersPage() {
                     {paginatedProfiles.map((profile) => (
                       <tr
                         key={profile.id}
-                        className={`hover:bg-gray-50/50 transition-colors group ${selectedIds.includes(profile.id) ? "bg-brand-blue/5" : ""}`}
+                        className="hover:bg-gray-50/50 transition-colors group"
                       >
-                        <td className="px-6 py-4">
-                          <input
-                            type="checkbox"
-                            className="rounded-[4px] border-gray-300 text-brand-blue focus:ring-brand-blue/20 cursor-pointer"
-                            checked={selectedIds.includes(profile.id)}
-                            onChange={() => handleSelectOne(profile.id)}
-                          />
-                        </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-4">
                             <div className="h-10 w-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center border border-gray-200 text-gray-500 font-medium text-sm">
-                              {profile.full_name.charAt(0) || "U"}
+                              {profile.full_name?.charAt(0) || "U"}
                             </div>
                             <div className="min-w-0">
                               <p className="text-brand-blue truncate">
@@ -479,19 +377,19 @@ export default function AdminUsersPage() {
                           {getRoleBadge(profile.role)}
                         </td>
                         <td className="px-6 py-4">
-                          {getStatusBadge(profile.status || "active")}
+                          <span className="text-xs text-gray-500">Unavailable</span>
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2 text-sm text-gray-600">
                             <Calendar size={14} className="text-gray-400" />
-                            {new Date(profile.created_at).toLocaleDateString(
+                            {profile.created_at ? new Date(profile.created_at).toLocaleDateString(
                               undefined,
                               {
                                 year: "numeric",
                                 month: "short",
                                 day: "numeric",
                               },
-                            )}
+                            ) : "—"}
                           </div>
                         </td>
                         <td className="px-6 py-4 text-right">
@@ -533,26 +431,6 @@ export default function AdminUsersPage() {
                                 Make Customer
                               </DropdownMenuItem>
 
-                              <DropdownMenuSeparator className="bg-gray-200" />
-
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  toggleStatus(
-                                    profile.id,
-                                    profile.status || "active",
-                                  )
-                                }
-                                className={`gap-2 text-xs cursor-pointer hover:bg-gray-50 ${profile.status === "suspended" ? "text-green-600 focus:text-green-700 focus:bg-green-50" : "text-red-600 focus:text-red-700 focus:bg-red-50"}`}
-                              >
-                                {profile.status === "suspended" ? (
-                                  <CheckCircle size={14} />
-                                ) : (
-                                  <Ban size={14} />
-                                )}
-                                {profile.status === "suspended"
-                                  ? "Activate User"
-                                  : "Suspend User"}
-                              </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </td>
@@ -573,19 +451,19 @@ export default function AdminUsersPage() {
                   <span className="font-medium text-gray-900">
                     {Math.min(
                       currentPage * itemsPerPage,
-                      filteredProfiles.length,
+                      filteredCount,
                     )}
                   </span>{" "}
                   of{" "}
                   <span className="font-medium text-gray-900">
-                    {filteredProfiles.length}
+                    {filteredCount}
                   </span>{" "}
                   results
                 </p>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
+                    disabled={isFetching||currentPage === 1}
                     className="p-2 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <ChevronLeft size={16} />
@@ -594,7 +472,7 @@ export default function AdminUsersPage() {
                     onClick={() =>
                       setCurrentPage((p) => Math.min(totalPages, p + 1))
                     }
-                    disabled={currentPage === totalPages}
+                    disabled={isFetching||currentPage >= totalPages}
                     className="p-2 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <ChevronRight size={16} />
