@@ -62,6 +62,17 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER brv2_scan_finish_guard BEFORE UPDATE OF state ON brv2_private.applications FOR EACH ROW EXECUTE FUNCTION brv2_private.guard_scan_finish();
+-- Serialize an owner's staged attempts; abandoned attempts cannot be used for unbounded uploads.
+CREATE FUNCTION brv2_private.guard_scan_attempt() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+BEGIN
+ IF brv2_private.scan_required() THEN
+ PERFORM pg_advisory_xact_lock(hashtextextended(NEW.owner_id::text,0));
+ IF NOT EXISTS(SELECT 1 FROM brv2_private.applications WHERE id=NEW.id AND owner_id=NEW.owner_id) AND (SELECT count(*) FROM brv2_private.applications WHERE owner_id=NEW.owner_id AND created_at>=clock_timestamp()-interval '24 hours')>=6 THEN RAISE EXCEPTION 'Registration attempt limit' USING ERRCODE='23514';END IF;
+ END IF;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER brv2_scan_attempt_guard BEFORE INSERT ON brv2_private.applications FOR EACH ROW EXECUTE FUNCTION brv2_private.guard_scan_attempt();
+REVOKE ALL ON FUNCTION brv2_private.guard_scan_attempt() FROM PUBLIC,anon,authenticated;
 -- Separate bounded real-scan budget. Reservation is not a provider invoice ceiling.
 CREATE TABLE brv2_private.scan_usage(day date PRIMARY KEY,requests integer NOT NULL CHECK(requests BETWEEN 0 AND 100));
 CREATE TABLE brv2_private.scan_owner_usage(owner_id uuid NOT NULL,day date NOT NULL,requests integer NOT NULL CHECK(requests BETWEEN 0 AND 12),PRIMARY KEY(owner_id,day));
