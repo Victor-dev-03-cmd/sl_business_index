@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, memo, type ComponentType } from "react";
+import { useState, useMemo, useEffect, memo, Fragment, type ComponentType } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -224,6 +224,7 @@ export default function AdminCategoriesPage() {
   const [expandedCategories, setExpandedCategories] = useState<
     Record<string, boolean>
   >({});
+  const [dragTarget,setDragTarget]=useState<string|null>(null);
   const [filterLevel, setFilterLevel] = useState<"all" | "root" | "sub">("all");
 
   const {
@@ -608,7 +609,7 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const CategoryRow = ({
+  const renderCategoryRow = ({
     category,
     depth = 0,
     siblings = [],
@@ -620,7 +621,7 @@ export default function AdminCategoriesPage() {
     const isExpanded = expandedCategories[category.id];
     const hasSubcategories =
       category.subcategories && category.subcategories.length > 0;
-    const [isOver, setIsOver] = useState(false);
+    const isOver=dragTarget===category.id;
 
     const index = siblings.findIndex((s) => s.id === category.id);
 
@@ -632,16 +633,16 @@ export default function AdminCategoriesPage() {
     const handleDragOver = (e: React.DragEvent) => {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      setIsOver(true);
+      setDragTarget(category.id);
     };
 
     const handleDragLeave = () => {
-      setIsOver(false);
+      setDragTarget(current=>current===category.id?null:current);
     };
 
     const handleDrop = (e: React.DragEvent) => {
       e.preventDefault();
-      setIsOver(false);
+      setDragTarget(current=>current===category.id?null:current);
       const draggedId = e.dataTransfer.getData("categoryId");
 
       if (draggedId && draggedId !== category.id) {
@@ -663,7 +664,7 @@ export default function AdminCategoriesPage() {
     };
 
     return (
-      <>
+      <Fragment key={category.id}>
         <tr
           className={`group transition-all duration-200 border-b border-gray-200 ${isOver ? "bg-brand-blue/5 scale-[1.005] shadow-sm" : selectedIds.includes(category.id) ? "bg-brand-blue/5" : "hover:bg-gray-50/50"}`}
           draggable
@@ -828,18 +829,13 @@ export default function AdminCategoriesPage() {
         </tr>
         {isExpanded &&
           category.subcategories?.map((sub) => (
-            <CategoryRow
-              key={sub.id}
-              category={sub}
-              depth={depth + 1}
-              siblings={category.subcategories}
-            />
+            renderCategoryRow({category:sub,depth:depth+1,siblings:category.subcategories})
           ))}
-      </>
+      </Fragment>
     );
   };
 
-  const MobileCategoryItem = ({
+  const renderMobileCategoryItem = ({
     category,
     depth = 0,
   }: {
@@ -851,7 +847,7 @@ export default function AdminCategoriesPage() {
       category.subcategories && category.subcategories.length > 0;
 
     return (
-      <div className="flex flex-col">
+      <div key={category.id} className="flex flex-col">
         <div
           className={`p-4 flex items-center gap-3 transition-colors ${selectedIds.includes(category.id) ? "bg-brand-blue/5" : "bg-white"}`}
         >
@@ -936,7 +932,7 @@ export default function AdminCategoriesPage() {
         
         {isExpanded &&
           category.subcategories?.map((sub) => (
-            <MobileCategoryItem key={sub.id} category={sub} depth={depth + 1} />
+            renderMobileCategoryItem({category:sub,depth:depth+1})
           ))}
       </div>
     );
@@ -1215,11 +1211,7 @@ export default function AdminCategoriesPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {filteredCategories.map((category) => (
-                      <CategoryRow
-                        key={category.id}
-                        category={category}
-                        siblings={categories}
-                      />
+                      renderCategoryRow({category,siblings:categories})
                     ))}
                   </tbody>
                 </table>
@@ -1228,7 +1220,7 @@ export default function AdminCategoriesPage() {
               {/* Mobile List View */}
               <div className="md:hidden divide-y divide-gray-100">
                 {filteredCategories.map((category) => (
-                  <MobileCategoryItem key={category.id} category={category} />
+                  renderMobileCategoryItem({category})
                 ))}
               </div>
             </>
