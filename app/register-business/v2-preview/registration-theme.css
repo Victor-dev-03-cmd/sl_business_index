@@ -244,3 +244,19 @@ html:has(.slbi-registration), body:has(.slbi-registration) { overflow-anchor: no
   .slbi-registration.slbi-registration .br-step-actions > .br-control { width: 100%; min-width: 0; padding: 10px 12px !important; margin: 0; }
   .slbi-registration.slbi-registration :is(.br-file-choose,.br-file-remove,.br-review-edit) { min-height: 44px; }
 }
+
+/* Candidate evidence scan status visual; never conveys artificial progress or success. */
+.slbi-registration .br-evidence-scan .br-primary { width:100%; }
+.slbi-registration .br-scan-visual { display:grid; place-items:center; min-height:116px; background:var(--br-soft); border-radius:12px; }
+.slbi-registration .br-scan-sheet { position:relative; display:grid; gap:8px; align-content:center; width:104px; height:76px; border:1px solid var(--br-field-border); border-radius:9px; padding:14px; overflow:hidden; background:var(--br-card); }
+.slbi-registration .br-scan-sheet i { height:4px; border-radius:4px; background:var(--br-border); }
+.slbi-registration .br-scan-sheet i:nth-child(2) { width:72%; }
+.slbi-registration .br-scan-sheet span { position:absolute; top:8px; left:6px; right:6px; height:2px; background:var(--br-accent); box-shadow:0 0 10px var(--br-accent); animation:br-evidence-scan-line 1.6s ease-in-out infinite alternate; }
+@keyframes br-evidence-scan-line { to { transform:translateY(56px); } }
+@media(prefers-reduced-motion:reduce) { .slbi-registration .br-scan-sheet span { animation:none; } }
+
+/* Registration actions must remain reachable above fixed mobile navigation. */
+@media (max-width: 639px) {
+  body:has(.slbi-registration) [data-slbi-install-nudge="true"] { display:none !important; }
+  .slbi-registration.slbi-registration { padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important; }
+}

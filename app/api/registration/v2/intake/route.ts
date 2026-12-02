@@ -27,6 +27,11 @@ export async function POST(req:Request){
    if(error||!data||!['UPLOADING','RECEIVED'].includes(data.status))return fail(409,'APPLICATION_NOT_AVAILABLE');
    return reply(200,{ok:true,status:data.status,applicationId:body.applicationId,ownerId:user.id,uploaded:data.uploaded??[]});
   }
+  if(body.action==='abandon'&&Object.keys(body).sort().join(',')==='action,applicationId'){
+   const {data,error}=await client.rpc('slbi_br_v2_abandon_scan',{p_id:body.applicationId});
+   if(error||data!==true)return fail(409,'APPLICATION_NOT_AVAILABLE');
+   return reply(200,{ok:true,status:'ABANDONED'});
+  }
   if(body.action==='finish'&&Object.keys(body).sort().join(',')==='action,applicationId'){
    const {data,error}=await client.rpc('slbi_br_v2_finish',{p_id:body.applicationId});
    if(error||data!=='RECEIVED')return fail(409,'UPLOAD_INCOMPLETE');
