@@ -1,7 +1,8 @@
 'use client';
 import {useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode,type ChangeEvent} from 'react';
 import CategorySelector from '@/components/CategorySelector';
-import {submitPrivateRegistration} from '@/lib/registration/v2-private-intake';
+import {submitPrivateRegistration,stagePrivateRegistration,verifyPrivateRegistration,finishPrivateRegistration,abandonPrivateRegistration} from '@/lib/registration/v2-private-intake';
+import EvidenceScanAction from './EvidenceScanAction';
 import type {LocationDisclosure} from '@/lib/registration/v2-location-privacy';
 import LocationPinPreview from './LocationPinPreview';
 import BranchLocationsPreview from './BranchLocationsPreview';
@@ -29,16 +30,16 @@ const primary='br-control br-primary inline-flex items-center justify-center';
 const empty={business:'',category:'',description:'',owner:'',email:'',phone:'',website:'',hours:'',identifier:'',tinNumber:''};
 type Draft=typeof empty;
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="block min-w-0 text-sm font-medium text-neutral-800">{label}{children}</label>;}
-function LocalFile({lang,label,value,onChange,document=false,showImage=false,live=false}:{lang:Lang;label:string;value:File|null;onChange:(f:File|null)=>void;document?:boolean;showImage?:boolean;live?:boolean}){
+function LocalFile({lang,label,value,onChange,document=false,showImage=false,live=false,scanImage=false}:{lang:Lang;label:string;value:File|null;onChange:(f:File|null)=>void;document?:boolean;showImage?:boolean;live?:boolean;scanImage?:boolean}){
  const t=extra[lang],input=useRef<HTMLInputElement>(null),fileId=useId();
  const [error,setError]=useState(false),[preview,setPreview]=useState<string|null>(null);
  useEffect(()=>{if(!showImage||!value){setPreview(null);return;}const url=URL.createObjectURL(value);setPreview(url);return()=>URL.revokeObjectURL(url);},[showImage,value]);
- const accept=document?'image/jpeg,image/png,application/pdf':'image/jpeg,image/png,image/webp';
+ const accept=scanImage?'image/jpeg,image/png':document?'image/jpeg,image/png,application/pdf':'image/jpeg,image/png,image/webp';
  function select(e:ChangeEvent<HTMLInputElement>){const f=e.target.files?.[0];if(!f)return;const ok=f.size>0&&f.size<=10485760&&accept.split(',').includes(f.type);setError(!ok);onChange(ok?f:null);if(!ok)e.target.value='';}
  return <div className="br-file-card min-w-0 rounded-xl border border-neutral-200 bg-white p-4">
  <div className="br-file-heading flex items-center gap-3">
  {showImage&&<div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-100 text-neutral-500">{preview?<img src={preview} alt="" className="h-full w-full object-cover"/>:<IconsaxIcon name="gallery" size={22}/>}</div>}
- <div className="min-w-0 flex-1"><label className="block text-sm font-medium" htmlFor={fileId}>{label}</label><p className="mt-1 text-xs text-neutral-500">{value?(live?intakeCopy[lang].local:t.local):'JPG / PNG'+(document?' / PDF':' / WebP')+' · 10 MB'}</p>{value&&<p className="mt-1 truncate text-xs text-neutral-600" title={value.name}>{value.name}</p>}</div></div>
+ <div className="min-w-0 flex-1"><label className="block text-sm font-medium" htmlFor={fileId}>{label}</label><p className="mt-1 text-xs text-neutral-500">{value?(live?intakeCopy[lang].local:t.local):'JPG / PNG'+(scanImage?'':document?' / PDF':' / WebP')+' · 10 MB'}</p>{value&&<p className="mt-1 truncate text-xs text-neutral-600" title={value.name}>{value.name}</p>}</div></div>
  <input ref={input} id={fileId} aria-label={label} type="file" accept={accept} onChange={select} tabIndex={-1} className="sr-only" />
  <div className="br-file-actions">
  <button type="button" className="br-control br-file-choose" aria-label={t.selectFile+': '+label} onClick={()=>input.current?.click()}>{t.selectFile}</button>
@@ -47,12 +48,12 @@ function LocalFile({lang,label,value,onChange,document=false,showImage=false,liv
  {error&&<p role="alert" className="mt-2 text-xs text-red-700">{t.invalidFile}</p>}
  </div>;
 }
-export default function Wizard({intakeEnabled=false,tinRequired=false}:{intakeEnabled?:boolean;tinRequired?:boolean}){
+export default function Wizard({intakeEnabled=false,tinRequired=false,liveScan=false}:{intakeEnabled?:boolean;tinRequired?:boolean;liveScan?:boolean}){
  const [lang,setLang]=useState<Lang>('en'),[step,setStep]=useState(0),[registered,setRegistered]=useState(true),[location,setLocation]=useState(0),[finished,setFinished]=useState(false);
  const [draft,setDraft]=useState<Draft>(empty),[files,setFiles]=useState<Record<AssetKey,File|null>>({logo:null,cover:null,proof:null,tin:null,portrait:null});
  const [locationValid,setLocationValid]=useState(false),[locationVisited,setLocationVisited]=useState(false),[planVisited,setPlanVisited]=useState(false);
  const [plan,setPlan]=useState<PlanId>('Basic'),[annual,setAnnual]=useState(false),[branchCount,setBranchCount]=useState(0),[branchesReady,setBranchesReady]=useState(true);
- const [attempted,setAttempted]=useState(false);
+ const [attempted,setAttempted]=useState(false),[scanConsent,setScanConsent]=useState(false);
  const [disclosedLocation,setDisclosedLocation]=useState<LocationDisclosure|null>(null),[disclosedBranches,setDisclosedBranches]=useState<LocationDisclosure[]>([]);
  const [busy,setBusy]=useState(false),[locked,setLocked]=useState(false),[submitFailed,setSubmitFailed]=useState(false),[uploadProgress,setUploadProgress]=useState('');
  const applicationId=useRef<string|null>(null);
@@ -64,7 +65,7 @@ export default function Wizard({intakeEnabled=false,tinRequired=false}:{intakeEn
  const titles=[t.identity,t.profile,t.location,t.contact,x.choose,t.evidence,intakeEnabled?({en:"Review your application",ta:"விண்ணப்பத்தை மீளாய்வு செய்க",si:"ඔබේ අයදුම්පත සමාලෝචනය කරන්න"})[lang]:t.review];
  const hints=[x.identityHint,x.profileHint,x.locationHint,x.contactHint,x.planHint,x.evidenceHint,x.reviewHint];
  const q=quote(plan,annual,branchCount);
- const valid=[true,!!draft.business.trim()&&!!draft.category.trim(),locationValid,!!draft.owner.trim()&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())&&/^[+0-9][0-9 ()-]{6,19}$/.test(draft.phone.trim()),q.allowed&&branchesReady&&(!intakeEnabled||branchCount<=100),!!draft.identifier.trim()&&!!files.proof&&(!intakeEnabled||!tinRequired||!!draft.tinNumber.trim())&&(!draft.tinNumber.trim()||!!files.tin)&&(!files.tin||!!draft.tinNumber.trim()),true];
+ const valid=[true,!!draft.business.trim()&&!!draft.category.trim(),locationValid,!!draft.owner.trim()&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())&&/^[+0-9][0-9 ()-]{6,19}$/.test(draft.phone.trim()),q.allowed&&branchesReady&&(!intakeEnabled||branchCount<=100),!!draft.identifier.trim()&&!!files.proof&&(!liveScan||registered||!!files.portrait)&&(!liveScan||registered||/^([0-9]{9}[VvXx]|[0-9]{12})$/.test(draft.identifier.trim()))&&(!intakeEnabled||!tinRequired||!!draft.tinNumber.trim())&&(!draft.tinNumber.trim()||!!files.tin)&&(!files.tin||!!draft.tinNumber.trim()),true];
  function change<K extends keyof Draft>(key:K,value:Draft[K]){setDraft(d=>({...d,[key]:value}));}
  function asset(key:AssetKey,file:File|null){setFiles(f=>({...f,[key]:file}));}
  function navigate(n:number){if(locked||busy)return;setAttempted(false);if(n===2)setLocationVisited(true);if(n===4)setPlanVisited(true);setStep(n);}
@@ -72,6 +73,33 @@ export default function Wizard({intakeEnabled=false,tinRequired=false}:{intakeEn
   if(submitLock.current||!intakeEnabled||!disclosedLocation||disclosedBranches.length!==branchCount||!valid.every(Boolean)){setSubmitFailed(true);return;}
   submitLock.current=true;setBusy(true);setLocked(true);setSubmitFailed(false);
   try{applicationId.current??=crypto.randomUUID();await submitPrivateRegistration({...draft,registered,location:disclosedLocation,branches:disclosedBranches,plan,annual},files,applicationId.current,setUploadProgress);setFinished(true);setDraft({...empty});setFiles({logo:null,cover:null,proof:null,tin:null,portrait:null});}
+  catch{setSubmitFailed(true);}finally{submitLock.current=false;setBusy(false);}
+ }
+ async function verifyEvidence(){
+  if(submitLock.current||!liveScan||!scanConsent||!disclosedLocation||disclosedBranches.length!==branchCount||!valid.every(Boolean))throw Error('SCAN_UNAVAILABLE');
+  submitLock.current=true;setBusy(true);setLocked(true);setSubmitFailed(false);
+  try{
+   applicationId.current??=crypto.randomUUID();
+   const status=await stagePrivateRegistration({...draft,registered,location:disclosedLocation,branches:disclosedBranches,plan,annual},files,applicationId.current,setUploadProgress);
+   if(status!=='UPLOADING')throw Error('SCAN_UNAVAILABLE');
+   const result=await verifyPrivateRegistration(applicationId.current);
+   if(result.status==='CORRECTION_REQUIRED'){
+    await abandonPrivateRegistration(applicationId.current);applicationId.current=null;setLocked(false);
+   }
+   return result;
+  }finally{submitLock.current=false;setBusy(false);}
+ }
+ async function sendScannedEvidence(){
+  if(submitLock.current||!applicationId.current||!locked||!liveScan)throw Error('SCAN_UNAVAILABLE');
+  submitLock.current=true;setBusy(true);
+  try{await finishPrivateRegistration(applicationId.current);setFinished(true);setStep(6);setDraft({...empty});setFiles({logo:null,cover:null,proof:null,tin:null,portrait:null});}
+  finally{submitLock.current=false;setBusy(false);}
+ }
+ async function backFromEvidence(){
+  if(submitLock.current||busy)return;
+  if(!applicationId.current){navigate(4);return;}
+  submitLock.current=true;setBusy(true);setSubmitFailed(false);
+  try{await abandonPrivateRegistration(applicationId.current);applicationId.current=null;setLocked(false);setAttempted(false);setScanConsent(false);setStep(4);}
   catch{setSubmitFailed(true);}finally{submitLock.current=false;setBusy(false);}
  }
  function advance(){if(!valid[step]){setAttempted(true);return;}if(step===6){if(intakeEnabled)void submit();else setFinished(true);}else navigate(step+1);}
@@ -109,14 +137,14 @@ export default function Wizard({intakeEnabled=false,tinRequired=false}:{intakeEn
  <div className="grid gap-3 sm:grid-cols-3">{PLANS.map(p=><button key={p.id} type="button" aria-pressed={plan===p.id} onClick={()=>setPlan(p.id)} className="br-choice br-choice-card min-w-0 p-4 text-left"><strong className="block text-sm">{p.id==='Basic'?'Basic Zero':p.id}</strong><span className="mt-3 block text-lg font-medium tracking-tight tabular-nums">LKR {(p.monthly*(annual?12:1)).toLocaleString('en-LK')}</span><span className="block text-xs text-neutral-600">{annual?x.yearly:x.monthly}</span><span className="mt-3 block text-xs">{t.allowance}: {p.additional??t.unlimited}</span></button>)}</div>
  <BranchLocationsPreview live={intakeEnabled} lang={lang} plan={plan} onLocationsChange={setDisclosedBranches} onSummaryChange={(count,ready)=>{setBranchCount(count);setBranchesReady(ready);}}/>
  <div className="rounded-xl bg-neutral-50 p-3 text-sm">{t.total}: <strong>{q.locations}</strong> · LKR {q.price.toLocaleString('en-LK')} {annual?x.yearly:x.monthly}</div></div>}
- {step===5&&<div className="space-y-4">{intakeEnabled&&<p className="text-xs leading-relaxed text-neutral-600">{ic.notice}</p>}<Field label={(registered?x.numberBr:x.numberNic)+' *'}><input className={field} autoComplete="off" maxLength={100} placeholder={intakeEnabled?ic.id:x.sampleId} value={draft.identifier} onChange={e=>change('identifier',e.target.value)}/></Field><LocalFile live={intakeEnabled} key={String(registered)} lang={lang} label={(registered?x.proofBr:x.proofNic)+' *'} value={files.proof} onChange={f=>asset('proof',f)} document/>{!registered&&<LocalFile live={intakeEnabled} lang={lang} label={x.portrait} value={files.portrait} onChange={f=>asset('portrait',f)}/>}<div className="border-t border-neutral-200 pt-4">{input('tinNumber',tinRequired&&intakeEnabled?x.tinNumber.replace(/ \(.*\)$/,'')+' *':x.tinNumber,'text',40)}</div><LocalFile live={intakeEnabled} lang={lang} label={x.tinFile} value={files.tin} onChange={f=>asset('tin',f)} document/><p className="text-xs leading-relaxed text-neutral-600">{t.tin}</p></div>}
+ {step===5&&<fieldset disabled={liveScan&&(locked||busy)} className="min-w-0 space-y-4">{intakeEnabled&&<p className="text-xs leading-relaxed text-neutral-600">{ic.notice}</p>}<Field label={(registered?x.numberBr:x.numberNic)+' *'}><input className={field} autoComplete="off" maxLength={100} placeholder={intakeEnabled?ic.id:x.sampleId} value={draft.identifier} onChange={e=>change('identifier',e.target.value)}/></Field><LocalFile live={intakeEnabled} key={String(registered)} lang={lang} label={(registered?x.proofBr:x.proofNic)+' *'} value={files.proof} onChange={f=>asset('proof',f)} document scanImage={liveScan}/>{!registered&&<LocalFile live={intakeEnabled} lang={lang} label={liveScan?({en:'Personal photo *',ta:'தனிப்பட்ட புகைப்படம் *',si:'පෞද්ගලික ඡායාරූපය *'})[lang]:x.portrait} value={files.portrait} onChange={f=>asset('portrait',f)} scanImage={liveScan}/>}<div className="border-t border-neutral-200 pt-4">{input('tinNumber',tinRequired&&intakeEnabled?x.tinNumber.replace(/ \(.*\)$/,'')+' *':x.tinNumber,'text',40)}</div><LocalFile live={intakeEnabled} lang={lang} label={x.tinFile} value={files.tin} onChange={f=>asset('tin',f)} document scanImage={liveScan}/><p className="text-xs leading-relaxed text-neutral-600">{t.tin}</p>{liveScan&&<label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-orange-600" checked={scanConsent} onChange={e=>setScanConsent(e.target.checked)}/>{({en:'I am authorized to provide these documents and consent to sending document images to Google Gemini for field extraction and manual registration review. No automatic approval.',ta:'இந்த ஆவணங்களை வழங்க எனக்கு அனுமதி உள்ளது. தகவல் பிரித்தெடுப்பு மற்றும் நிர்வாக மீளாய்வுக்காக ஆவணப் படங்களை Google Gemini-க்கு அனுப்ப ஒப்புக்கொள்கிறேன். தானியங்கி ஒப்புதல் இல்லை.',si:'මෙම ලේඛන ලබාදීමට මට අවසර ඇත. තොරතුරු ලබාගැනීම සහ පරිපාලක සමාලෝචනය සඳහා ලේඛන රූප Google Gemini වෙත යැවීමට එකඟ වෙමි. ස්වයංක්‍රීය අනුමැතියක් නැත.'})[lang]}</label>}</fieldset>}
  {step===6&&<div className="space-y-3"><div className="rounded-xl border border-neutral-200 p-4"><div className="flex items-center justify-between gap-3"><strong className="text-sm">{t.profile}</strong><button type="button" className="br-review-edit text-xs font-medium text-orange-700" disabled={locked||busy} onClick={()=>navigate(1)}>{x.edit}</button></div><p className="mt-2 break-words text-sm">{draft.business} · {draft.category}</p></div><div className="rounded-xl border border-neutral-200 p-4"><div className="flex justify-between gap-3"><strong className="text-sm">{t.location}</strong><button type="button" className="br-review-edit text-xs font-medium text-orange-700" disabled={locked||busy} onClick={()=>navigate(2)}>{x.edit}</button></div><p className="mt-2 text-sm">{locations[location]} · {x.locationReady}</p></div><div className="rounded-xl border border-neutral-200 p-4"><div className="flex justify-between gap-3"><strong className="text-sm">{t.contact}</strong><button type="button" className="br-review-edit text-xs font-medium text-orange-700" disabled={locked||busy} onClick={()=>navigate(3)}>{x.edit}</button></div><p className="mt-2 break-words text-sm">{draft.owner} · {draft.email} · {draft.phone}</p></div><div className="rounded-xl border border-neutral-200 p-4"><div className="flex justify-between gap-3"><strong className="text-sm">{x.plan}</strong><button type="button" className="br-review-edit text-xs font-medium text-orange-700" disabled={locked||busy} onClick={()=>navigate(4)}>{x.edit}</button></div><p className="mt-2 text-sm">{plan==='Basic'?'Basic Zero':plan} · LKR {q.price.toLocaleString('en-LK')} · {q.locations} {t.total}</p></div><div className="rounded-xl border border-neutral-200 p-4"><div className="flex justify-between gap-3"><strong className="text-sm">{t.evidence}</strong><button type="button" className="br-review-edit text-xs font-medium text-orange-700" disabled={locked||busy} onClick={()=>navigate(5)}>{x.edit}</button></div><p className="mt-2 text-sm">{registered?t.registered:t.individual} · {x.files}: {Number(!!files.proof)+Number(!!files.tin)+Number(!!files.portrait)}</p></div></div>}
  </div>
  {busy&&<p role="status" className="mt-4 text-sm font-medium text-neutral-700">{uploadProgress||ic.busy}</p>}
- {locked&&!finished&&<p className="mt-4 text-xs text-neutral-600">{ic.locked}</p>}
+ {locked&&!finished&&!liveScan&&<p className="mt-4 text-xs text-neutral-600">{ic.locked}</p>}
  {submitFailed&&<p role="alert" className="mt-4 rounded-lg bg-orange-50 p-3 text-sm text-orange-900">{ic.failure}</p>}
  {attempted&&!valid[step]&&<p role="alert" className="mt-4 rounded-lg bg-orange-50 p-3 text-sm text-orange-900">{step===4?x.planError:x.required}</p>}
- <div className="br-step-actions mt-7 flex items-center justify-between gap-3 border-t border-neutral-200 pt-4"><button type="button" disabled={step===0||locked||busy} className={button} onClick={()=>navigate(step-1)}>{t.back}</button><button type="button" className={primary} disabled={busy||(step===2&&!locationValid)} onClick={advance}>{busy?ic.busy:step===6?(intakeEnabled?(submitFailed?ic.retry:ic.submit):x.finish):t.next}</button></div>
+ {liveScan&&step===5?<div className="mt-7 space-y-3 border-t border-neutral-200 pt-4"><EvidenceScanAction lang={lang} ready={scanConsent&&valid.every(Boolean)&&!busy} scan={verifyEvidence} submit={sendScannedEvidence}/><button type="button" className={button} disabled={busy} onClick={()=>void backFromEvidence()}>{t.back}</button></div>:<div className="br-step-actions mt-7 flex items-center justify-between gap-3 border-t border-neutral-200 pt-4"><button type="button" disabled={step===0||locked||busy} className={button} onClick={()=>navigate(step-1)}>{t.back}</button><button type="button" className={primary} disabled={busy||(step===2&&!locationValid)} onClick={advance}>{busy?ic.busy:step===6?(intakeEnabled?(submitFailed?ic.retry:ic.submit):x.finish):t.next}</button></div>}
  </>}
  </section></div></div></main>;
 }
