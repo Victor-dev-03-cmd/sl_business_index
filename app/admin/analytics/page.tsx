@@ -27,7 +27,7 @@ const AnalyticsCharts = dynamic(() => import("./AnalyticsCharts"), {
 });
 
 export default function AdminAnalyticsPage() {
-  const { data: stats, isLoading: loading } = useQuery({
+  const { data: stats, isLoading: loading, isError, refetch } = useQuery({
     queryKey: ["admin-global-analytics"],
     queryFn: async () => {
       const [
@@ -95,6 +95,8 @@ export default function AdminAnalyticsPage() {
     },
     staleTime: 5 * 60 * 1000,
   });
+
+  if(isError)return <div role="alert" className="p-8 text-sm text-gray-700">Analytics could not be loaded. <button type="button" onClick={()=>void refetch()} className="underline">Retry</button></div>;
 
   const statCards = [
     {
