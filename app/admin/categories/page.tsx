@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, memo, Fragment, type ComponentType } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,13 +22,38 @@ import {
   Image as ImageIcon,
   Loader2,
 } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { Hotel, Car, Utensils, Home, Briefcase, Heart, User, Factory, Wrench, Clapperboard, Plane, Palette, Stethoscope, Building, Landmark, Banknote, Bus, Hammer, Phone, Dog, Tv, ShoppingCart, Dumbbell, Rss, Tractor, Laptop, School, Baby, Building2, HardHat, PiggyBank, HeartPulse, Plug, Siren, Shield, Star, MapPin, Globe, Clock, Coffee, Music, Camera, Book, Gift, Smile, Sun, Moon, Cloud, Mic, Headphones, Speaker, Monitor, Cpu, Database, Bell, Flag, Anchor, Wind, Zap, Flame, Droplet, Leaf, Flower2, Sprout, Calendar, Users, Paintbrush, Scale, Sparkles, PartyPopper, BookOpenText, Airplay } from "lucide-react";
 
-const ALL_LUCIDE_ICONS = Object.keys(LucideIcons).filter(
-  (key) =>
-    typeof (LucideIcons as any)[key] === "function" ||
-    (typeof (LucideIcons as any)[key] === "object" && (LucideIcons as any)[key].$$typeof),
-);
+type IconProps={size?:number;className?:string};
+type IconRegistry=Record<string,ComponentType<IconProps>>;
+const QUICK_ICONS:IconRegistry={Hotel, Car, Utensils, Home, Briefcase, Heart, User, Factory, Wrench, Clapperboard, Plane, Palette, Stethoscope, Building, Landmark, Banknote, Bus, Hammer, Phone, Dog, Tv, ShoppingCart, Dumbbell, Rss, Tractor, Laptop, School, Baby, Building2, HardHat, PiggyBank, HeartPulse, Plug, Siren, Shield, Tags, Image: ImageIcon, Layers, Search, Star, MapPin, Globe, Clock, Coffee, Music, Camera, Book, Gift, Smile, Sun, Moon, Cloud, Mic, Headphones, Speaker, Monitor, Cpu, Database, Bell, Flag, Anchor, Wind, Zap, Flame, Droplet, Leaf, Flower2, Sprout, Calendar, Users, Paintbrush, Scale, Sparkles, PartyPopper, BookOpenText, Airplay, LucidePaintbrush: Paintbrush, BookOpenTextIcon: BookOpenText, AirplayIcon: Airplay};
+let completeIcons:IconRegistry|null=null;
+let pendingIcons:Promise<IconRegistry>|null=null;
+function loadIconRegistry(){
+  if(completeIcons)return Promise.resolve(completeIcons);
+  if(!pendingIcons)pendingIcons=import("lucide-react").then(module=>{
+    const entries=Object.entries(module).filter(([name,value])=>/^[A-Z][A-Za-z0-9]*$/.test(name)&&((typeof value==="function")||(typeof value==="object"&&value!==null&&"$$typeof" in value)));
+    completeIcons=Object.fromEntries(entries) as unknown as IconRegistry;
+    return completeIcons;
+  }).catch(error=>{pendingIcons=null;throw error;});
+  return pendingIcons;
+}
+function useIconRegistry(enabled:boolean){
+  const [registry,setRegistry]=useState<IconRegistry|null>(completeIcons);
+  useEffect(()=>{
+    if(!enabled||registry)return;
+    let active=true;
+    void loadIconRegistry().then(value=>{if(active)setRegistry(value);}).catch(()=>{});
+    return()=>{active=false;};
+  },[enabled,registry]);
+  return registry;
+}
+const IconComponent=memo(function CategoryIcon({name,size=16,className=""}:{name:string|null;size?:number;className?:string}){
+  const quick=name&&Object.hasOwn(QUICK_ICONS,name)?QUICK_ICONS[name]:undefined;
+  const registry=useIconRegistry(Boolean(name&&!quick));
+  const Icon=quick||(name&&registry&&Object.hasOwn(registry,name)?registry[name]:Tags);
+  return <Icon size={size} className={className}/>;
+});
 
 const COMMON_ICONS = [
   "Hotel",
@@ -145,25 +170,12 @@ const IconPicker = ({
 }) => {
   const [search, setSearch] = useState("");
 
+  const registry=useIconRegistry(Boolean(search.trim()));
   const filteredIcons = useMemo(() => {
-    const s = search.toLowerCase();
-    if (!s) return COMMON_ICONS;
-    return ALL_LUCIDE_ICONS.filter((icon) => icon.toLowerCase().includes(s)).slice(
-      0,
-      50,
-    );
-  }, [search]);
-
-  const IconComponent = ({
-    name,
-    size = 18,
-  }: {
-    name: string;
-    size?: number;
-  }) => {
-    const Icon = (LucideIcons as any)[name];
-    return Icon ? <Icon size={size} /> : <Tags size={size} />;
-  };
+    const s=search.trim().toLowerCase();
+    if(!s)return COMMON_ICONS;
+    return Object.keys(registry??QUICK_ICONS).filter(icon=>icon.toLowerCase().includes(s)).slice(0,50);
+  },[search,registry]);
 
   return (
     <div className="border border-gray-300 rounded-[6px] overflow-hidden bg-white shadow-sm">
@@ -190,12 +202,12 @@ const IconPicker = ({
             }`}
             title={icon}
           >
-            <IconComponent name={icon} />
+            <IconComponent name={icon} size={18} />
           </button>
         ))}
         {filteredIcons.length === 0 && (
           <div className="col-span-full py-4 text-center text-[10px] text-gray-400 italic">
-            No icons found
+            {search.trim()&&!registry?"Loading more icons…":"No icons found"}
           </div>
         )}
       </div>
@@ -212,6 +224,7 @@ export default function AdminCategoriesPage() {
   const [expandedCategories, setExpandedCategories] = useState<
     Record<string, boolean>
   >({});
+  const [dragTarget,setDragTarget]=useState<string|null>(null);
   const [filterLevel, setFilterLevel] = useState<"all" | "root" | "sub">("all");
 
   const {
@@ -596,25 +609,7 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const IconComponent = ({
-    name,
-    size = 16,
-    className = "",
-  }: {
-    name: string | null;
-    size?: number;
-    className?: string;
-  }) => {
-    if (!name) return <Tags size={size} className={className} />;
-    const Icon = (LucideIcons as unknown as Record<string, React.ComponentType<{ size?: number; className?: string }>>)[name];
-    return Icon ? (
-      <Icon size={size} className={className} />
-    ) : (
-      <Tags size={size} className={className} />
-    );
-  };
-
-  const CategoryRow = ({
+  const renderCategoryRow = ({
     category,
     depth = 0,
     siblings = [],
@@ -622,11 +617,11 @@ export default function AdminCategoriesPage() {
     category: Category;
     depth?: number;
     siblings?: Category[];
-  }) => {
+  }): React.ReactElement => {
     const isExpanded = expandedCategories[category.id];
     const hasSubcategories =
       category.subcategories && category.subcategories.length > 0;
-    const [isOver, setIsOver] = useState(false);
+    const isOver=dragTarget===category.id;
 
     const index = siblings.findIndex((s) => s.id === category.id);
 
@@ -638,16 +633,16 @@ export default function AdminCategoriesPage() {
     const handleDragOver = (e: React.DragEvent) => {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      setIsOver(true);
+      setDragTarget(category.id);
     };
 
     const handleDragLeave = () => {
-      setIsOver(false);
+      setDragTarget(current=>current===category.id?null:current);
     };
 
     const handleDrop = (e: React.DragEvent) => {
       e.preventDefault();
-      setIsOver(false);
+      setDragTarget(current=>current===category.id?null:current);
       const draggedId = e.dataTransfer.getData("categoryId");
 
       if (draggedId && draggedId !== category.id) {
@@ -669,7 +664,7 @@ export default function AdminCategoriesPage() {
     };
 
     return (
-      <>
+      <Fragment key={category.id}>
         <tr
           className={`group transition-all duration-200 border-b border-gray-200 ${isOver ? "bg-brand-blue/5 scale-[1.005] shadow-sm" : selectedIds.includes(category.id) ? "bg-brand-blue/5" : "hover:bg-gray-50/50"}`}
           draggable
@@ -834,30 +829,25 @@ export default function AdminCategoriesPage() {
         </tr>
         {isExpanded &&
           category.subcategories?.map((sub) => (
-            <CategoryRow
-              key={sub.id}
-              category={sub}
-              depth={depth + 1}
-              siblings={category.subcategories}
-            />
+            renderCategoryRow({category:sub,depth:depth+1,siblings:category.subcategories})
           ))}
-      </>
+      </Fragment>
     );
   };
 
-  const MobileCategoryItem = ({
+  const renderMobileCategoryItem = ({
     category,
     depth = 0,
   }: {
     category: Category;
     depth?: number;
-  }) => {
+  }): React.ReactElement => {
     const isExpanded = expandedCategories[category.id];
     const hasSubcategories =
       category.subcategories && category.subcategories.length > 0;
 
     return (
-      <div className="flex flex-col">
+      <div key={category.id} className="flex flex-col">
         <div
           className={`p-4 flex items-center gap-3 transition-colors ${selectedIds.includes(category.id) ? "bg-brand-blue/5" : "bg-white"}`}
         >
@@ -942,7 +932,7 @@ export default function AdminCategoriesPage() {
         
         {isExpanded &&
           category.subcategories?.map((sub) => (
-            <MobileCategoryItem key={sub.id} category={sub} depth={depth + 1} />
+            renderMobileCategoryItem({category:sub,depth:depth+1})
           ))}
       </div>
     );
@@ -1221,11 +1211,7 @@ export default function AdminCategoriesPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {filteredCategories.map((category) => (
-                      <CategoryRow
-                        key={category.id}
-                        category={category}
-                        siblings={categories}
-                      />
+                      renderCategoryRow({category,siblings:categories})
                     ))}
                   </tbody>
                 </table>
@@ -1234,7 +1220,7 @@ export default function AdminCategoriesPage() {
               {/* Mobile List View */}
               <div className="md:hidden divide-y divide-gray-100">
                 {filteredCategories.map((category) => (
-                  <MobileCategoryItem key={category.id} category={category} />
+                  renderMobileCategoryItem({category})
                 ))}
               </div>
             </>

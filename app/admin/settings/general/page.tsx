@@ -39,7 +39,7 @@ export default function GeneralSettingsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("site_settings")
-        .select("*")
+        .select("id,site_name,site_description,logo_url,logo_text,logo_width,logo_height,maintenance_mode,maintenance_message")
         .eq("id", 1)
         .single();
 
