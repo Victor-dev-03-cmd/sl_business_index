@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useUser } from "@/lib/hooks/useUser";
+import {ADMIN_USER_PAGE_SIZE,ADMIN_USER_FIELDS,userSearchFilter,userPageRange} from "@/lib/admin/user-directory-query.mjs";
 import { supabase } from "@/lib/supabaseClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,7 +49,7 @@ export default function AdminUsersPage() {
   const [debouncedSearch,setDebouncedSearch]=useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = ADMIN_USER_PAGE_SIZE;
   useEffect(()=>{
     const timeout=window.setTimeout(()=>{setDebouncedSearch(search.trim());setCurrentPage(1);},300);
     return ()=>window.clearTimeout(timeout);
@@ -57,17 +58,13 @@ export default function AdminUsersPage() {
     queryKey:["admin-profiles",uid,debouncedSearch,roleFilter,currentPage],
     enabled:!!uid&&staff,
     queryFn:async({signal})=>{
-      let query=supabase.from("profiles").select("id,full_name,username,role,created_at",{count:"exact"});
-      if(debouncedSearch){
-        // Escape LIKE wildcards and quote the PostgREST operand; never interpolate raw filter grammar.
-        const escaped=debouncedSearch.replace(/[\\%_]/g,m=>"\\"+m);
-        const operand='"%'+escaped.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'%"';
-        query=query.or(["full_name","username","email"].map(column=>column+".ilike."+operand).join(","));
-      }
+      let query=supabase.from("profiles").select(ADMIN_USER_FIELDS,{count:"exact"});
+      const filter=userSearchFilter(debouncedSearch);
+      if(filter)query=query.or(filter);
       if(roleFilter==="admin")query=query.in("role",["admin","ceo"]);
       else if(roleFilter!=="all")query=query.eq("role",roleFilter);
-      const from=(currentPage-1)*itemsPerPage;
-      const {data,error,count}=await query.order("created_at",{ascending:false,nullsFirst:false}).order("id",{ascending:true}).range(from,from+itemsPerPage-1).abortSignal(signal);
+      const [from,to]=userPageRange(currentPage);
+      const {data,error,count}=await query.order("created_at",{ascending:false,nullsFirst:false}).order("id",{ascending:true}).range(from,to).abortSignal(signal);
       if(error||count===null)throw error||Error("Profile count unavailable");
       return {profiles:(data??[]) as Profile[],count};
     },
@@ -224,6 +221,7 @@ export default function AdminUsersPage() {
                 placeholder="Search by name, email or username..."
                 className="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-300 rounded-[6px] text-sm focus:outline-none focus:ring-1 focus:border-brand-blue/10 focus:border-brand-blue focus:bg-white transition-all"
                 value={search}
+                maxLength={100}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
