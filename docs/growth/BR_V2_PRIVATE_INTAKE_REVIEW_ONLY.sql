@@ -119,4 +119,56 @@ CREATE POLICY brv2_select_own ON storage.objects FOR SELECT TO authenticated USI
 CREATE POLICY brv2_no_anon ON storage.objects AS RESTRICTIVE FOR ALL TO anon USING(bucket_id<>'br-v2-private-intake') WITH CHECK(bucket_id<>'br-v2-private-intake');
 CREATE POLICY brv2_no_update ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING(bucket_id<>'br-v2-private-intake') WITH CHECK(bucket_id<>'br-v2-private-intake');
 CREATE POLICY brv2_no_delete ON storage.objects AS RESTRICTIVE FOR DELETE TO authenticated USING(bucket_id<>'br-v2-private-intake');
+
+-- Actual staff review: separate from publication, no provider or entitlement changes.
+ALTER TABLE brv2_private.applications ADD COLUMN reviewed_by uuid REFERENCES auth.users(id),
+ ADD COLUMN reviewed_at timestamptz, ADD COLUMN review_decision text CHECK(review_decision IN ('EVIDENCE_REVIEWED','CORRECTION_REQUIRED')),
+ ADD CONSTRAINT review_complete CHECK((reviewed_by IS NULL AND reviewed_at IS NULL AND review_decision IS NULL) OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL AND review_decision IS NOT NULL AND state='RECEIVED'));
+CREATE FUNCTION brv2_private.is_staff() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $
+ SELECT auth.uid() IS NOT NULL AND EXISTS(SELECT 1 FROM public.profiles p WHERE p.id=auth.uid() AND p.role::text IN ('admin','ceo'))
+$;
+CREATE FUNCTION brv2_private.staff_list(p_after timestamptz DEFAULT NULL,p_after_id uuid DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $
+DECLARE result jsonb;
+BEGIN
+ IF NOT brv2_private.is_staff() THEN RETURN NULL; END IF;
+ IF (p_after IS NULL) IS DISTINCT FROM (p_after_id IS NULL) THEN RETURN NULL; END IF;
+ SELECT coalesce(jsonb_agg(jsonb_build_object('id',a.id,'name',a.payload->>'business','category',a.payload->>'category','registered',a.payload->'registered','receivedAt',a.received_at,'decision',a.review_decision) ORDER BY a.received_at DESC,a.id DESC),'[]'::jsonb)
+ INTO result FROM (SELECT * FROM brv2_private.applications WHERE state='RECEIVED' AND (p_after IS NULL OR (received_at,id)<(p_after,p_after_id)) ORDER BY received_at DESC,id DESC LIMIT 25) a;
+ RETURN result;
+END $;
+CREATE FUNCTION brv2_private.staff_detail(p_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $
+DECLARE a brv2_private.applications%ROWTYPE;
+BEGIN
+ IF NOT brv2_private.is_staff() THEN RETURN NULL; END IF;
+ SELECT * INTO a FROM brv2_private.applications WHERE id=p_id AND state='RECEIVED';
+ IF NOT FOUND THEN RETURN NULL; END IF;
+ RETURN jsonb_build_object('id',a.id,'receivedAt',a.received_at,'payload',a.payload,'slots',a.slots,'decision',a.review_decision);
+END $;
+CREATE FUNCTION brv2_private.staff_object(p_id uuid,p_key text) RETURNS text LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $
+DECLARE result text;
+BEGIN
+ IF NOT brv2_private.is_staff() OR coalesce(p_key,'') NOT IN ('logo','cover','proof','tin','portrait') THEN RETURN NULL; END IF;
+ SELECT a.owner_id::text||'/'||a.id::text||'/'||(s->>'key')||'.'||brv2_private.ext(s->>'mime') INTO result
+ FROM brv2_private.applications a CROSS JOIN LATERAL jsonb_array_elements(a.slots) s
+ WHERE a.id=p_id AND a.state='RECEIVED' AND s->>'key'=p_key;
+ RETURN result;
+END $;
+CREATE OR REPLACE FUNCTION brv2_private.can_read(object_name text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $
+ SELECT EXISTS(SELECT 1 FROM brv2_private.applications a CROSS JOIN LATERAL jsonb_array_elements(a.slots) s WHERE (a.owner_id=auth.uid() OR (a.state='RECEIVED' AND brv2_private.is_staff())) AND object_name=a.owner_id::text||'/'||a.id::text||'/'||(s->>'key')||'.'||brv2_private.ext(s->>'mime'))
+$;
+CREATE FUNCTION brv2_private.staff_record_review(p_id uuid,p_decision text) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $
+BEGIN
+ IF NOT brv2_private.is_staff() OR coalesce(p_decision,'') NOT IN ('EVIDENCE_REVIEWED','CORRECTION_REQUIRED') THEN RETURN false; END IF;
+ UPDATE brv2_private.applications SET reviewed_by=auth.uid(),reviewed_at=clock_timestamp(),review_decision=p_decision WHERE id=p_id AND state='RECEIVED' AND review_decision IS NULL;
+ RETURN FOUND;
+END $;
+REVOKE ALL ON FUNCTION brv2_private.is_staff(),brv2_private.staff_list(timestamptz,uuid),brv2_private.staff_detail(uuid),brv2_private.staff_object(uuid,text),brv2_private.staff_record_review(uuid,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION brv2_private.staff_list(timestamptz,uuid),brv2_private.staff_detail(uuid),brv2_private.staff_object(uuid,text),brv2_private.staff_record_review(uuid,text) TO authenticated;
+CREATE FUNCTION public.slbi_br_v2_staff_list(p_after timestamptz DEFAULT NULL,p_after_id uuid DEFAULT NULL) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog AS $SELECT brv2_private.staff_list(p_after,p_after_id)$;
+CREATE FUNCTION public.slbi_br_v2_staff_detail(p_id uuid) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog AS $SELECT brv2_private.staff_detail(p_id)$;
+CREATE FUNCTION public.slbi_br_v2_staff_object(p_id uuid,p_key text) RETURNS text LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog AS $SELECT brv2_private.staff_object(p_id,p_key)$;
+CREATE FUNCTION public.slbi_br_v2_staff_record_review(p_id uuid,p_decision text) RETURNS boolean LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog AS $SELECT brv2_private.staff_record_review(p_id,p_decision)$;
+REVOKE ALL ON FUNCTION public.slbi_br_v2_staff_list(timestamptz,uuid),public.slbi_br_v2_staff_detail(uuid),public.slbi_br_v2_staff_object(uuid,text),public.slbi_br_v2_staff_record_review(uuid,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.slbi_br_v2_staff_list(timestamptz,uuid),public.slbi_br_v2_staff_detail(uuid),public.slbi_br_v2_staff_object(uuid,text),public.slbi_br_v2_staff_record_review(uuid,text) TO authenticated;
+
 COMMIT;
