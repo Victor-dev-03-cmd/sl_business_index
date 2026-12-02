@@ -7,7 +7,9 @@ export default function FooterWrapper({ children }: { children: React.ReactNode 
   
   // Don't show Footer on specific pages, admin routes, or vendor routes
   if (
-    pathname === '/nearby' || 
+    pathname === '/nearby' ||
+    pathname === '/register-business' ||
+    pathname.startsWith('/register-business/') || 
     pathname === '/login' || 
     pathname === '/signup' || 
     pathname.startsWith('/admin') ||
