@@ -99,36 +99,6 @@ html[data-slbi-theme="dark"] .slbi-registration {
   .slbi-registration.slbi-registration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select) { font-size: 16px; }
 }
 
-/* File chooser uses an actual themed button, not browser-specific native white chrome. */
-.slbi-registration.slbi-registration .slbi-registration-file-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  max-width: 100%;
-  padding: 9px 16px;
-  border: 1px solid var(--br-field-border);
-  border-radius: 10px;
-  background: var(--br-soft) !important;
-  color: var(--br-text) !important;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-.slbi-registration.slbi-registration .slbi-registration-file-button:hover {
-  background: var(--br-selected) !important;
-  border-color: var(--br-accent-border) !important;
-}
-.slbi-registration.slbi-registration .slbi-registration-file-button:active {
-  border-color: var(--br-accent) !important;
-}
-.slbi-registration.slbi-registration input[type="file"]:focus-visible + .slbi-registration-file-button {
-  outline: 1px solid var(--br-accent);
-  outline-offset: 2px;
-}
 /* Map zoom controls use the same card palette; tiles remain unchanged. */
 .slbi-registration.slbi-registration .leaflet-bar a {
   background-color: var(--br-card) !important;
@@ -137,3 +107,106 @@ html[data-slbi-theme="dark"] .slbi-registration {
 }
 .slbi-registration.slbi-registration .leaflet-bar a:hover { background-color: var(--br-soft) !important; }
 .slbi-registration.slbi-registration button:disabled { cursor: not-allowed; }
+
+/* One explicit state system: no Tailwind important background utilities on choices.
+   Keep controls out of global legacy color aliases in both modes. */
+.slbi-registration.slbi-registration :is(.br-control,.br-choice,.br-segment,.br-coverage) {
+  font-family: var(--font-inter), var(--font-tamil), var(--font-sinhala), sans-serif !important;
+  font-weight: 400 !important;
+  line-height: 1.45;
+  color: var(--br-text) !important;
+  border: 1px solid var(--br-field-border) !important;
+  background: var(--br-card) !important;
+  box-shadow: none;
+  cursor: pointer;
+}
+.slbi-registration.slbi-registration .br-control {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px !important;
+}
+.slbi-registration.slbi-registration :is(.br-control,.br-choice,.br-segment,.br-coverage):not(:disabled):hover {
+  background: var(--br-soft) !important;
+  border-color: var(--br-accent-border) !important;
+}
+.slbi-registration.slbi-registration .br-primary {
+  background: var(--br-action) !important;
+  color: var(--br-action-text) !important;
+  border-color: transparent !important;
+  padding-inline: 24px;
+  font-weight: 500 !important;
+}
+.slbi-registration.slbi-registration .br-primary:not(:disabled):hover {
+  background: var(--br-action-hover) !important;
+  color: var(--br-action-text) !important;
+  border-color: transparent !important;
+}
+.slbi-registration.slbi-registration .br-choice {
+  border-radius: 12px;
+  font-size: 14px !important;
+}
+.slbi-registration.slbi-registration .br-choice-card {
+  display: block;
+  width: 100%;
+}
+.slbi-registration.slbi-registration .br-segment {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--br-muted) !important;
+  font-size: 13px !important;
+}
+.slbi-registration.slbi-registration :is(.br-choice,.br-segment)[aria-pressed="true"],
+.slbi-registration.slbi-registration :is(.br-choice,.br-segment)[aria-pressed="true"]:hover,
+.slbi-registration.slbi-registration .br-coverage:has(input:checked) {
+  background: var(--br-selected) !important;
+  border-color: var(--br-accent-border) !important;
+  color: var(--br-accent) !important;
+}
+.slbi-registration.slbi-registration .br-coverage { border-radius: 8px; min-height: 38px; }
+.slbi-registration.slbi-registration :is(.br-control,.br-choice,.br-segment):disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+.slbi-registration.slbi-registration .br-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.slbi-registration.slbi-registration :is(.br-file-choose,.br-file-remove) {
+  font-size: 12px !important;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  white-space: normal;
+}
+.slbi-registration.slbi-registration .br-file-choose { background: var(--br-soft) !important; }
+.slbi-registration.slbi-registration .br-file-remove {
+  color: var(--br-accent) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  padding-inline: 8px;
+}
+.slbi-registration.slbi-registration .br-file-remove:hover { background: var(--br-selected) !important; }
+.slbi-registration.slbi-registration input[type="file"]:focus-visible + .br-file-actions .br-file-choose {
+  outline: 1px solid var(--br-accent);
+  outline-offset: 2px;
+}
+/* Browser autofill otherwise adds an unrelated blue/white fill. */
+.slbi-registration.slbi-registration input:-webkit-autofill,
+.slbi-registration.slbi-registration input:-webkit-autofill:hover,
+.slbi-registration.slbi-registration input:-webkit-autofill:focus,
+.slbi-registration.slbi-registration textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--br-input) inset !important;
+  -webkit-text-fill-color: var(--br-text) !important;
+  caret-color: var(--br-text);
+}
+.slbi-registration.slbi-registration :is(input,textarea,select):autofill {
+  box-shadow: 0 0 0 1000px var(--br-input) inset !important;
+  color: var(--br-text) !important;
+}
