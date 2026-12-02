@@ -123,6 +123,13 @@ export default function RegisterBusinessPage() {
   });
 
   const fetchingStatus = userLoading || (!!user && (businessLoading || roleLoading));
+  // V2 is the default entry for new applications; existing status and explicitly requested staff-assisted flow stay intact.
+  const hasActiveApplication = !isAdmin && !!existingBusiness && ['pending','approved'].includes(existingBusiness.status);
+  const useLegacyAssisted = isAdmin && searchParams.get('assisted') === '1';
+  const goToV2 = !fetchingStatus && !!user && !!registrationRole && !hasActiveApplication && !useLegacyAssisted && !isSubmitted;
+  useEffect(() => {
+    if (goToV2) router.replace('/register-business/v2-preview');
+  }, [goToV2, router]);
 
   const handleLocationSelect = useCallback((lat: number, lng: number, address: string) => {
     setLocation({ lat, lng, address });
@@ -322,7 +329,7 @@ export default function RegisterBusinessPage() {
     }
   };
 
-  if (fetchingStatus) {
+  if (fetchingStatus || goToV2) {
     return (
       <div className="min-h-[100dvh] bg-gray-50/50 py-12 px-6">
         <div className="max-w-6xl mx-auto bg-white p-8 md:p-12 border border-gray-300 shadow-sm rounded-[6px] space-y-12">
@@ -391,6 +398,10 @@ export default function RegisterBusinessPage() {
         </div>
       </div>
     );
+  }
+
+  if (!user || !registrationRole) {
+    return <div className="mx-auto max-w-xl p-8 text-center"><h1 className="text-xl font-semibold">Registration unavailable</h1><p className="mt-3 text-sm">Account access could not be confirmed. Please sign in again.</p><Link href="/login?next=/register-business" className="mt-4 inline-block underline">Sign in</Link></div>;
   }
 
   if (!isAdmin && existingBusiness && (existingBusiness.status === 'pending' || existingBusiness.status === 'approved') && !isSubmitted) {
@@ -463,7 +474,7 @@ export default function RegisterBusinessPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-             {isAdmin && <button type="button" onClick={() => window.location.assign('/register-business')}
+             {isAdmin && <button type="button" onClick={() => window.location.assign('/register-business?assisted=1')}
                className="flex items-center justify-center gap-2 px-8 py-4 bg-brand-dark text-white rounded-[6px] text-sm font-medium hover:bg-brand-blue">
                <Building2 size={18}/> Register another business
              </button>}

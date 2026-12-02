@@ -176,3 +176,24 @@ test('individual branch has NIC and optional portrait, never BR evidence',async(
  await expect(page.getByLabel('Personal photo (optional)',{exact:true})).toBeVisible();
  await expect(page.getByLabel('BR number *',{exact:true})).toHaveCount(0);
 });
+
+test('primary registration entry reaches V2 for a new signed-in customer',async({page})=>{
+ // Mock only the legacy entry's authenticated reads; existing tests retain their own fixtures.
+ const origin='http://127.0.0.1:3097';
+ const user={id:'00000000-0000-4000-8000-000000000012',aud:'authenticated',role:'authenticated',email:'qa@example.invalid',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
+ await page.route(origin+'/**',async route=>{
+  const u=new URL(route.request().url());
+  const headers={'access-control-allow-origin':'http://127.0.0.1:3098','access-control-allow-headers':'authorization,apikey,x-client-info,accept-profile,content-profile,content-type,prefer,x-supabase-api-version','access-control-allow-methods':'GET, OPTIONS'};
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
+  let body;
+  if(u.pathname==='/auth/v1/user')body=user;
+  else if(u.pathname==='/rest/v1/profiles')body={role:'customer'};
+  else if(u.pathname==='/rest/v1/businesses')body=[];
+  else {await route.fallback();return;}
+  await route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(body)});
+ });
+ await page.goto('/register-business',{waitUntil:'domcontentloaded'});
+ await expect(page).toHaveURL(/\/register-business\/v2-preview$/);
+ await expect(page.getByRole('button',{name:'Continue',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Register Your Business',exact:true})).toHaveCount(0);
+});
