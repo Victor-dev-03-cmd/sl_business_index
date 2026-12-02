@@ -8,6 +8,9 @@ test.beforeEach(async({page,context})=>{
  await context.addCookies([{name:'sb-127-auth-token',value:'base64-'+Buffer.from(JSON.stringify(session)).toString('base64url'),url:'http://127.0.0.1:3098'}]);
  await page.route('**/*',async route=>{
   const url=route.request().url();
+  if(url.startsWith('http://127.0.0.1:3097/rest/v1/categories?')){
+   await route.fulfill({status:route.request().method()==='OPTIONS'?204:200,contentType:'application/json',headers:{'access-control-allow-origin':'http://127.0.0.1:3098','access-control-allow-headers':'authorization,apikey,x-client-info,accept-profile,content-profile,content-type,prefer,x-supabase-api-version','access-control-allow-methods':'GET, OPTIONS'},body:route.request().method()==='OPTIONS'?'':JSON.stringify([{id:'00000000-0000-4000-8000-000000000099',name:'Professional services',icon:null,parent_id:null}])});return;
+  }
   if(url.startsWith('http://127.0.0.1:3098/')||url.startsWith('data:')||url.startsWith('blob:')) await route.continue();
   else await route.abort('blockedbyclient');
  });
@@ -17,7 +20,11 @@ async function locationStep(page){
  await expect(page).toHaveURL(/\/register-business\/v2-preview$/);
  const next=page.getByRole('button',{name:'Continue',exact:true});
  await expect(next).toBeVisible();
- await next.click();await next.click();
+ await next.click();
+ await page.getByLabel('Business name *',{exact:true}).fill('Example Business');
+ await page.getByRole('button',{name:'Business category',exact:true}).click();
+ await page.getByRole('option',{name:'Professional services',exact:true}).click();
+ await next.click();
  await expect(page.getByRole('heading',{name:'Business location',exact:true})).toBeVisible();
  return next;
 }
@@ -79,8 +86,18 @@ test('denied GPS leaves manual map selectable',async({page})=>{
  await expect(next).toBeDisabled();
 });
 test('branch plan limits and downgrade preserves samples',async({page})=>{
- await page.goto('/register-business/v2-preview',{waitUntil:'domcontentloaded'});
- await expect(page).toHaveURL(/\/register-business\/v2-preview$/);
+ const next=await locationStep(page);
+ await page.getByRole('button',{name:'Online only',exact:true}).click();
+ await page.getByRole('checkbox',{name:'I confirm this business operates online only.'}).check();
+ await next.click();
+ await page.getByLabel('Owner / contact name *',{exact:true}).fill('Example Person');
+ await page.getByLabel('Contact number *',{exact:true}).fill('0770000000');
+ await page.getByLabel('Business email *',{exact:true}).fill('business@example.invalid');
+ await expect(page.getByLabel('Business email *',{exact:true})).toHaveValue('business@example.invalid');
+ await page.getByLabel('Business email *',{exact:true}).blur();
+ await next.click();
+ await expect(page.getByRole('heading',{name:'Choose your plan',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/Plus.*LKR/}).click();
  const add=page.getByRole('button',{name:'Add sample branch',exact:true});
  await expect(add).toBeVisible();
  for(let i=0;i<3;i++)await add.click();
@@ -88,4 +105,74 @@ test('branch plan limits and downgrade preserves samples',async({page})=>{
  await page.getByRole('button',{name:/Basic.*LKR/}).click();
  await expect(page.getByText('Reduce branches or choose a higher plan. Existing samples are not deleted automatically.',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Remove',exact:true})).toHaveCount(3);
+});
+
+test('editable wizard, local files, integrated plan and review retain state; no network submission',async({page})=>{
+ await page.goto('/register-business/v2-preview',{waitUntil:'domcontentloaded'});
+ const next=page.getByRole('button',{name:'Continue',exact:true});
+ await expect(page.getByRole('heading',{name:'Choose your plan',exact:true})).toHaveCount(0);
+ await next.click();
+ await next.click();
+ await expect(page.getByRole('alert').filter({hasText:'Complete the required fields to continue.'})).toBeVisible();
+ await page.getByLabel('Business name *',{exact:true}).fill('Example Business');
+ await page.getByRole('button',{name:'Business category',exact:true}).click();
+ await page.getByRole('option',{name:'Professional services',exact:true}).click();
+ await page.getByLabel('Business description',{exact:true}).fill('Fictional business details');
+ await page.getByLabel('Business logo / profile picture',{exact:true}).setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1ZsAAAAASUVORK5CYII=','base64')});
+ await expect(page.getByText('sample.png',{exact:true})).toBeVisible();
+ await next.click();
+ await page.getByRole('button',{name:'Online only',exact:true}).click();
+ await page.getByRole('checkbox',{name:'I confirm this business operates online only.'}).check();
+ await next.click();
+ await page.getByLabel('Owner / contact name *',{exact:true}).fill('Example Person');
+ await page.getByLabel('Contact number *',{exact:true}).fill('0770000000');
+ await page.getByLabel('Business email *',{exact:true}).fill('business@example.invalid');
+ await expect(page.getByLabel('Business email *',{exact:true})).toHaveValue('business@example.invalid');
+ await page.getByLabel('Business email *',{exact:true}).blur();
+ await next.click();
+ await expect(page.getByRole('heading',{name:'Choose your plan',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Basic Zero.*LKR/})).toHaveAttribute('aria-pressed','true');
+ await next.click();
+ await expect(page.getByRole('heading',{name:'Required evidence',exact:true})).toBeVisible();
+ await page.getByLabel('BR number *',{exact:true}).fill('SAMPLE-ONLY');
+ await page.getByLabel('BR certificate *',{exact:true}).setInputFiles({name:'fixture.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')});
+ await expect(page.getByText('Choose a supported file within 10 MB.',{exact:true})).toBeVisible();
+ await page.getByLabel('BR certificate *',{exact:true}).setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% Fictional test file')});
+ await expect(page.getByText('sample.pdf',{exact:true})).toBeVisible();
+ await next.click();
+ await expect(page.getByText('Example Business · Professional services',{exact:true})).toBeVisible();
+ await expect(page.getByText(/business@example\.invalid/)).toBeVisible();
+ await page.getByRole('button',{name:'Edit',exact:true}).first().click();
+ await expect(page.getByLabel('Business name *',{exact:true})).toHaveValue('Example Business');
+ await expect(page.getByText('sample.png',{exact:true})).toBeVisible();
+ await next.click();
+ await expect(page.getByRole('checkbox',{name:'I confirm this business operates online only.'})).toBeChecked();
+ await next.click();await next.click();await next.click();
+ await expect(page.getByText('sample.pdf',{exact:true})).toBeVisible();
+ await next.click();
+ await page.getByRole('button',{name:'Finish review',exact:true}).click();
+ await expect(page.getByText('Preview complete. No application was submitted.',{exact:true})).toBeVisible();
+});
+test('individual branch has NIC and optional portrait, never BR evidence',async({page})=>{
+ await page.goto('/register-business/v2-preview',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:/Individual \/ freelancer/}).click();
+ const next=page.getByRole('button',{name:'Continue',exact:true});
+ await next.click();
+ await page.getByLabel('Business name *',{exact:true}).fill('Example Individual');
+ await page.getByRole('button',{name:'Business category',exact:true}).click();
+ await page.getByRole('option',{name:'Professional services',exact:true}).click();
+ await next.click();
+ await page.getByRole('button',{name:'Online only',exact:true}).click();
+ await page.getByRole('checkbox',{name:'I confirm this business operates online only.'}).check();
+ await next.click();
+ await page.getByLabel('Owner / contact name *',{exact:true}).fill('Example Person');
+ await page.getByLabel('Contact number *',{exact:true}).fill('0770000000');
+ await page.getByLabel('Business email *',{exact:true}).fill('business@example.invalid');
+ await expect(page.getByLabel('Business email *',{exact:true})).toHaveValue('business@example.invalid');
+ await page.getByLabel('Business email *',{exact:true}).blur();
+ await next.click();await next.click();
+ await expect(page.getByLabel('NIC number *',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('NIC image *',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('Personal photo (optional)',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('BR number *',{exact:true})).toHaveCount(0);
 });

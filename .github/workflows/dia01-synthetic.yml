@@ -58,3 +58,9 @@ jobs:
           test "$(cat /tmp/dia-a /tmp/dia-b | sort | tr -d '\n')" = ft
           test "$(psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM dia01_private.probe_receipts')" = 1
           test "$(psql -XAt -v ON_ERROR_STOP=1 -c 'SELECT daily_count FROM dia01_private.probe_guard')" = 1
+
+      - name: Test actual private registration intake SQL in disposable fixture
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f tests/document-ai/br-v2-private-intake-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f docs/growth/BR_V2_PRIVATE_INTAKE_REVIEW_ONLY.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/document-ai/br-v2-private-intake.sql

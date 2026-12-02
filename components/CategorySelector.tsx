@@ -25,9 +25,12 @@ interface Category {
 interface CategorySelectorProps {
   value: string;
   onChange: (value: string) => void;
+  label?: string;
+  placeholder?: string;
+  buttonClassName?: string;
 }
 
-export default function CategorySelector({ value, onChange }: CategorySelectorProps) {
+export default function CategorySelector({ value, onChange, label = 'Category', placeholder = 'Select a category...', buttonClassName }: CategorySelectorProps) {
   const [open, setOpen] = useState(false);
 
   const { data: categories = [], isLoading } = useQuery({
@@ -56,15 +59,17 @@ export default function CategorySelector({ value, onChange }: CategorySelectorPr
 
   return (
     <div className="w-full">
-      <label className="block text-sm font-normal text-gray-600 mb-2">Category <span className="text-red-500">*</span></label>
+      <label className="block text-sm font-normal text-gray-600 mb-2">{label} <span className="text-red-500">*</span></label>
       <div className="relative">
         <button
           type="button"
+          aria-label={label}
+          aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="w-full flex items-center justify-between px-4 py-3.5 rounded-[6px] border border-gray-300 bg-gray-50/50 focus:bg-white focus:ring-1 focus:ring-blue-900 outline-none transition-all text-left"
+          className={buttonClassName || 'w-full flex items-center justify-between px-4 py-3.5 rounded-[6px] border border-gray-300 bg-gray-50/50 focus:bg-white focus:ring-1 focus:ring-blue-900 outline-none transition-all text-left'}
         >
           <span className={cn("block truncate", !value && "text-gray-400")}>
-            {value ? selectedCategory?.name || value : "Select a category..."}
+            {value ? selectedCategory?.name || value : placeholder}
           </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </button>
@@ -80,8 +85,8 @@ export default function CategorySelector({ value, onChange }: CategorySelectorPr
                     <CommandItem
                       key={category.id}
                       value={category.name}
-                      onSelect={(currentValue) => {
-                        onChange(currentValue === value ? "" : currentValue);
+                      onSelect={() => {
+                        onChange(category.name === value ? "" : category.name);
                         setOpen(false);
                       }}
                       className="flex items-center px-4 py-2 hover:bg-green-50 cursor-pointer transition-colors"

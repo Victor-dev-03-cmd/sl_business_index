@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import DocumentAiReviewPanel from "./DocumentAiReviewPanel";
+import PrivateRegistrationReview from "./PrivateRegistrationReview";
 import { supabase } from "@/lib/supabaseClient";
 import {
   CheckCircle,
@@ -156,6 +157,7 @@ export default function VerificationsPage() {
         </p>
       </div>
 
+      <PrivateRegistrationReview />
       <DocumentAiReviewPanel />
 
       {/* Tabs */}

@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import {requestPreciseLocation} from '@/lib/location/precise-geolocation';
 import {gpsCandidate,manualCandidate,confirmCandidate,type Pin} from '@/lib/registration/v2-location';
 import {PROVINCES,districtsFor,addressArea,invalidateConfirmation,validateAddress,type AddressFields} from '@/lib/registration/v2-address';
-import {physicalDisclosure} from '@/lib/registration/v2-location-privacy';
+import {physicalDisclosure,type LocationDisclosure} from '@/lib/registration/v2-location-privacy';
 const disclosureLabels={en:'I agree that this sample business address and pin would be public after approval.',ta:'அனுமதிக்குப் பிறகு இந்த மாதிரி வணிக முகவரியும் வரைபட இடமும் பொதுவாகக் காட்டப்படலாம் என்பதை ஏற்கிறேன்.',si:'අනුමැතියෙන් පසු මෙම ආදර්ශ ව්‍යාපාර ලිපිනය හා සිතියම් සලකුණ පොදු විය හැකි බව පිළිගනිමි.'};
 const addressLabels={
  en:{province:'Province',district:'District',locality:'Town / village / city',address:'Sample physical address',choose:'Select',hint:'Enter fictional business details only. Locality is entered manually, not verified by a geocoder.',invalid:'Choose a matching province and district, enter a readable town and physical address, and confirm the pin.',valid:'Sample address and pin confirmed',edit:'Changing any address field requires confirmation again.'},
@@ -19,12 +19,15 @@ const labels={
  si:{open:'අන්තර්ක්‍රියාකාරී සිතියම විවෘත කරන්න',gps:'උපාංග GPS භාවිත කරන්න',busy:'ස්ථානය සොයමින්…',confirm:'ආදර්ශ ස්ථානය තහවුරු කරන්න',clear:'ස්ථානය ඉවත් කරන්න',help:'සිතියම ඔබන්න හෝ සලකුණ ගෙනයන්න. GPS විකල්පයි. මෙම පෙරදසුනේ පෞද්ගලික නිවසේ ලිපිනය තෝරන්න එපා.',privacy:'සිතියම් ටයිල් OpenStreetMap වෙතින් ලබාගන්නා අතර සිතියම් ප්‍රදේශය එම සේවාව සමඟ බෙදාගැනේ. SLBI කිසිවක් සුරකින්නේ හෝ යොමු කරන්නේ නැත.',error:'GPS නොලැබේ හෝ නිරවද්‍යතාව අඩුයි. සිතියමෙන් ස්ථානය තෝරන්න.',invalid:'ශ්‍රී ලංකාව තුළ ස්ථානයක් තෝරන්න.',ready:'පෙරදසුන සඳහා ස්ථානය තහවුරු කර ඇත',pending:'තෝරාගත් ස්ථානය තහවුරු කරන්න',empty:'ස්ථානයක් තෝරා නැත'}
 };
 const button='rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium disabled:opacity-50';
-export default function LocationPinPreview({lang,onValidChange}:{lang:keyof typeof labels;onValidChange:(valid:boolean)=>void}){
- const t=labels[lang], [opened,setOpened]=useState(false),[pin,setPin]=useState<Pin|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<'error'|'invalid'|null>(null);
- const at=addressLabels[lang];
+export default function LocationPinPreview({lang,onValidChange,onDisclosureChange,live=false}:{lang:keyof typeof labels;onValidChange:(valid:boolean)=>void;onDisclosureChange?:(value:LocationDisclosure|null)=>void;live?:boolean}){
+ const t=live?{...labels[lang],confirm:({en:'Confirm location',ta:'இடத்தை உறுதிப்படுத்துக',si:'ස්ථානය තහවුරු කරන්න'})[lang],ready:({en:'Location confirmed',ta:'இடம் உறுதி செய்யப்பட்டது',si:'ස්ථානය තහවුරු විය'})[lang],help:({en:'Select your business entrance. Do not select a private home address.',ta:'வணிக நுழைவாயிலைத் தேர்வு செய்க. தனிப்பட்ட வீட்டு முகவரியைத் தேர்வு செய்ய வேண்டாம்.',si:'ව්‍යාපාර පිවිසුම තෝරන්න. පෞද්ගලික නිවසේ ලිපිනය තෝරන්න එපා.'})[lang],privacy:({en:'Map tiles share the selected area with OpenStreetMap. Your application is submitted privately.',ta:'வரைபடப் பகுதி OpenStreetMap உடன் பகிரப்படும். விண்ணப்பம் தனிப்பட்ட முறையில் சமர்ப்பிக்கப்படும்.',si:'සිතියම් ප්‍රදේශය OpenStreetMap සමඟ බෙදාගැනේ. අයදුම්පත පෞද්ගලිකව යොමු වේ.'})[lang]}:labels[lang], [opened,setOpened]=useState(false),[pin,setPin]=useState<Pin|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<'error'|'invalid'|null>(null);
+ const at=live?{...addressLabels[lang],address:({en:'Physical business address',ta:'வணிக முகவரி',si:'ව්‍යාපාර ලිපිනය'})[lang],hint:({en:'Enter the actual business address; confirm its location on the map.',ta:'உண்மையான வணிக முகவரியை உள்ளிட்டு வரைபடத்தில் உறுதிப்படுத்துக.',si:'ව්‍යාපාර ලිපිනය ඇතුළත් කර සිතියමෙන් තහවුරු කරන්න.'})[lang],valid:t.ready}:addressLabels[lang];
  const [fields,setFields]=useState<AddressFields>({province:'',district:'',locality:'',address:''});
  const [consent,setConsent]=useState(false);
- const valid=physicalDisclosure(fields,pin,consent)!==null;
+ const disclosure=physicalDisclosure(fields,pin,consent);
+ const valid=disclosure!==null;
+ const disclosureCallback=useRef(onDisclosureChange);disclosureCallback.current=onDisclosureChange;
+ useEffect(()=>{disclosureCallback.current?.(physicalDisclosure(fields,pin,consent));},[fields,pin,consent]);
  const canConfirm=pin!==null&&validateAddress(fields,confirmCandidate(pin))===null;
  useEffect(()=>{onValidChange(valid);},[valid,onValidChange]);
  function edit(patch:Partial<AddressFields>){setConsent(false);setFields(old=>({...old,...patch}));setPin(old=>invalidateConfirmation(old));}
@@ -50,7 +53,7 @@ export default function LocationPinPreview({lang,onValidChange}:{lang:keyof type
  <Map centerLat={pin?.lat??7.8731} centerLng={pin?.lng??80.7718} zoom={pin?16:7} height="320px" tileProvider="osm" showUserLocation={false} enableClustering={false} draggableMarker={pin!==null} onMapClick={manual} onMarkerDragEnd={manual}/>
  {error&&<p role="alert" className="text-sm text-red-700">{t[error]}</p>}
  <p role="status" className="text-sm">{pin?(pin.confirmed?t.ready:t.pending):t.empty}</p>
- {pin?.confirmed&&<label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1 accent-orange-600"/>{disclosureLabels[lang]}</label>}
+ {pin?.confirmed&&<label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} className="mt-1 accent-orange-600"/>{live?({en:'I understand that this business address and pin may be published after approval.',ta:'அனுமதிக்குப் பிறகு வணிக முகவரியும் இடமும் வெளியிடப்படலாம் என்பதை ஏற்கிறேன்.',si:'අනුමැතියෙන් පසු ව්‍යාපාර ලිපිනය සහ ස්ථානය ප්‍රකාශ කළ හැකි බව පිළිගනිමි.'})[lang]:disclosureLabels[lang]}</label>}
  {pin&&<p className="text-xs tabular-nums">{pin.lat.toFixed(6)}, {pin.lng.toFixed(6)}{pin.accuracyMeters!==null?' · ±'+Math.round(pin.accuracyMeters)+' m':''}</p>}
  <button type="button" className={button+' bg-neutral-900 text-white'} disabled={!canConfirm||!pin||pin.confirmed||busy} onClick={()=>{if(pin)setPin(confirmCandidate(pin));}}>{t.confirm}</button>
  </>}
