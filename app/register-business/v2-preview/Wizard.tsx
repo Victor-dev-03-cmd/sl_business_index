@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode,type ChangeEvent} from 'react';
 import CategorySelector from '@/components/CategorySelector';
-import {submitPrivateRegistration,stagePrivateRegistration,verifyPrivateRegistration,finishPrivateRegistration,abandonPrivateRegistration} from '@/lib/registration/v2-private-intake';
+import {submitPrivateRegistration,stagePrivateRegistration,verifyPrivateRegistration,finishPrivateRegistration,abandonPrivateRegistration,getActivePrivateScan} from '@/lib/registration/v2-private-intake';
 import EvidenceScanAction from './EvidenceScanAction';
 import type {LocationDisclosure} from '@/lib/registration/v2-location-privacy';
 import LocationPinPreview from './LocationPinPreview';
@@ -79,7 +79,15 @@ export default function Wizard({intakeEnabled=false,tinRequired=false,liveScan=f
   if(submitLock.current||!liveScan||!scanConsent||!disclosedLocation||disclosedBranches.length!==branchCount||!valid.every(Boolean))throw Error('SCAN_UNAVAILABLE');
   submitLock.current=true;setBusy(true);setLocked(true);setSubmitFailed(false);
   try{
-   applicationId.current??=crypto.randomUUID();
+   if(!applicationId.current){
+    const previous=await getActivePrivateScan();
+    if(previous){
+     const restart=window.confirm(({en:'An unfinished verification exists. Discard that attempt and start with these selected documents?',ta:'முடிவடையாத சரிபார்ப்பு உள்ளது. அதை கைவிட்டு இப்போது தேர்ந்தெடுத்த ஆவணங்களுடன் மீண்டும் தொடங்கவா?',si:'අවසන් නොවූ පරීක්ෂාවක් ඇත. එය අත්හැර තෝරාගත් ලේඛන සමඟ නැවත ආරම්භ කරන්නද?'})[lang]);
+     if(!restart)throw Error('SCAN_CANCELLED');
+     await abandonPrivateRegistration(previous);
+    }
+    applicationId.current=crypto.randomUUID();
+   }
    const status=await stagePrivateRegistration({...draft,registered,location:disclosedLocation,branches:disclosedBranches,plan,annual},files,applicationId.current,setUploadProgress);
    if(status!=='UPLOADING')throw Error('SCAN_UNAVAILABLE');
    const result=await verifyPrivateRegistration(applicationId.current);
@@ -87,7 +95,8 @@ export default function Wizard({intakeEnabled=false,tinRequired=false,liveScan=f
     await abandonPrivateRegistration(applicationId.current);applicationId.current=null;setLocked(false);
    }
    return result;
-  }finally{submitLock.current=false;setBusy(false);}
+  }catch(e){if(!applicationId.current)setLocked(false);throw e;}
+  finally{submitLock.current=false;setBusy(false);}
  }
  async function sendScannedEvidence(){
   if(submitLock.current||!applicationId.current||!locked||!liveScan)throw Error('SCAN_UNAVAILABLE');
