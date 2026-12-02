@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Wizard from './Wizard';
+import './registration-theme.css';
 import {registrationDemo} from '@/lib/document-ai/registration-workflow.mjs';
 export const dynamic='force-dynamic';
 export const metadata: Metadata = { title: 'Business registration V2', robots: { index: false, follow: false } };
