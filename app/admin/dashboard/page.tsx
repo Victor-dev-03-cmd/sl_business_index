@@ -6,7 +6,7 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import {useUser} from "@/lib/hooks/useUser";
-import {Activity,ArrowDownRight,ArrowRight,ArrowUpRight,BarChart3,Building2,CalendarDays,CheckCircle2,ChevronRight,Clock3,Eye,FileCheck2,Globe2,LayoutDashboard,RefreshCw,ShieldCheck,Users,Wallet,Layers3,MapPin,Store,MousePointerClick,Settings2,Star} from "lucide-react";
+import {Activity,ArrowRight,ArrowUpRight,BarChart3,Building2,CalendarDays,ChevronRight,Eye,FileCheck2,RefreshCw,ShieldCheck,Users,Wallet,Layers3,MapPin,Store,MousePointerClick,Settings2,Star} from "lucide-react";
 import type {LucideIcon} from "lucide-react";
 
 const BusinessManagement=dynamic(()=>import("./LegacyBusinessManagement"),{loading:()=> <div className="p-8 text-sm text-neutral-500" role="status">Loading listing management…</div>});
@@ -91,7 +91,7 @@ export default function AdminDashboard(){
  const [days,setDays]=useState(30),[management,setManagement]=useState(false);
  useEffect(()=>{if(!identityLoading&&!staff)router.replace(uid?"/":"/login");},[identityLoading,staff,uid,router]);
  const overview=useQuery<Overview>({
-  queryKey:["admin-command-center",uid,days],enabled:staff&&!management,
+  queryKey:["admin-command-center",uid,account?.role,days],enabled:staff&&!management,
   queryFn:async({signal})=>{const res=await fetch("/api/admin/overview?days="+days,{cache:"no-store",credentials:"same-origin",signal});if(!res.ok)throw Error("Overview unavailable");return res.json();},
   staleTime:60_000,retry:false,refetchOnWindowFocus:false,
  });
