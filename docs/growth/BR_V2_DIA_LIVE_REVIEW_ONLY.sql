@@ -31,6 +31,12 @@ CREATE FUNCTION public.slbi_br_v2_scan_consent(p_id uuid) RETURNS boolean LANGUA
 CREATE FUNCTION public.slbi_br_v2_abandon_scan(p_id uuid) RETURNS boolean LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog AS $$ SELECT brv2_private.abandon_scan(p_id) $$;
 REVOKE ALL ON FUNCTION brv2_private.scan_required(),brv2_private.scan_consent(uuid),brv2_private.abandon_scan(uuid),public.slbi_br_v2_scan_consent(uuid),public.slbi_br_v2_abandon_scan(uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION brv2_private.scan_consent(uuid),brv2_private.abandon_scan(uuid),public.slbi_br_v2_scan_consent(uuid),public.slbi_br_v2_abandon_scan(uuid) TO authenticated;
+CREATE FUNCTION brv2_private.active_scan() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT id FROM brv2_private.applications WHERE owner_id=auth.uid() AND state='UPLOADING' AND brv2_private.enabled() AND brv2_private.scan_required()
+$$;
+CREATE FUNCTION public.slbi_br_v2_active_scan() RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog AS $$ SELECT brv2_private.active_scan() $$;
+REVOKE ALL ON FUNCTION brv2_private.active_scan(),public.slbi_br_v2_active_scan() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION brv2_private.active_scan(),public.slbi_br_v2_active_scan() TO authenticated;
 -- Only the dedicated server worker may read the frozen payload and write a scan receipt.
 CREATE FUNCTION brv2_private.scan_load(p_owner uuid,p_id uuid) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
  SELECT jsonb_build_object('ownerId',a.owner_id,'applicationId',a.id,'state',a.state,'revision',1,'consentRecorded',true,'form',a.payload,'slots',a.slots,'receipt',a.scan_report,'asOf',to_char(now() AT TIME ZONE 'Asia/Colombo','YYYY-MM-DD'))
