@@ -41,3 +41,9 @@ export async function finishPrivateRegistration(applicationId:string){
 export async function abandonPrivateRegistration(applicationId:string){
  const r=await request({action:'abandon',applicationId});if(r.status!=='ABANDONED')throw Error('INTAKE_UNAVAILABLE');
 }
+
+export async function getActivePrivateScan():Promise<string|null>{
+ const {data,error}=await supabase.rpc('slbi_br_v2_active_scan');
+ if(error||(data!==null&&typeof data!=='string'))throw Error('SCAN_UNAVAILABLE');
+ return data;
+}
