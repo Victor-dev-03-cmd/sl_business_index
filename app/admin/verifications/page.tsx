@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import DocumentAiReviewPanel from "./DocumentAiReviewPanel";
 import PrivateRegistrationReview from "./PrivateRegistrationReview";
 import { supabase } from "@/lib/supabaseClient";
@@ -67,11 +67,9 @@ export default function VerificationsPage() {
     toast.success("BR Number copied to clipboard!");
   };
 
-  useEffect(() => {
-    fetchVerifications();
-  }, [activeTab]);
-
-  const fetchVerifications = async () => {
+  const requestVersion=useRef(0);
+  const fetchVerifications = useCallback(async () => {
+    const version=++requestVersion.current;
     setLoading(true);
     try {
       let query = supabase
@@ -91,19 +89,25 @@ export default function VerificationsPage() {
 
       if (error) throw error;
       const rows = ((data as unknown as ExtendedVerification[]) || []);
-      const signedRows = await Promise.all(rows.map(async row => {
-        const path = proofObjectPath(row.br_document_url);
-        if (!path) return { ...row, br_document_url: undefined };
-        const { data: signed } = await supabase.storage.from('verification-docs').createSignedUrl(path, 900);
-        return { ...row, br_document_url: signed?.signedUrl || undefined };
-      }));
-      setVerifications(signedRows);
+      if(version!==requestVersion.current)return;
+      const paths=[...new Set(rows.map(row=>proofObjectPath(row.br_document_url)).filter((path):path is string=>!!path))];
+      const urls=new Map<string,string>();
+      // Bounded batch requests instead of one signed-URL call per row.
+      for(let i=0;i<paths.length;i+=100){
+        const {data:signed,error:signError}=await supabase.storage.from('verification-docs').createSignedUrls(paths.slice(i,i+100),900);
+        if(version!==requestVersion.current)return;
+        if(!signError)for(const entry of signed??[])if(entry.path&&entry.signedUrl&&!entry.error)urls.set(entry.path,entry.signedUrl);
+      }
+      if(version===requestVersion.current)setVerifications(rows.map(row=>({...row,br_document_url:urls.get(proofObjectPath(row.br_document_url)??"")})));
     } catch (error) {
       console.error("Error fetching verifications:", error);
     } finally {
-      setLoading(false);
+      if(version===requestVersion.current)setLoading(false);
     }
-  };
+  },[activeTab]);
+  const latestFetch=useRef(fetchVerifications);
+  latestFetch.current=fetchVerifications;
+  useEffect(()=>{void fetchVerifications();return()=>{requestVersion.current++;};},[fetchVerifications]);
 
   const handleAction = async (
     id: string,
@@ -130,7 +134,7 @@ export default function VerificationsPage() {
       }
 
       toast.success(`Verification ${status} successfully!`);
-      fetchVerifications();
+      void latestFetch.current();
     } catch (error: any) {
       console.error("Error updating verification:", error);
       toast.error(error.message || "Failed to update verification status");
@@ -141,8 +145,8 @@ export default function VerificationsPage() {
 
   const filteredVerifications = verifications.filter(
     (v) =>
-      v.businesses.name.toLowerCase().includes(search.toLowerCase()) ||
-      v.businesses.email.toLowerCase().includes(search.toLowerCase()),
+      (v.businesses?.name??"").toLowerCase().includes(search.toLowerCase()) ||
+      (v.businesses?.email??"").toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -379,7 +383,7 @@ export default function VerificationsPage() {
                               <img
                                 src={v.br_document_url}
                                 alt="Verification document (authenticated, temporary access)"
-                                className="h-full w-full cursor-pointer object-cover transition-transform group-hover:scale-110"
+                                loading="lazy" decoding="async" className="h-full w-full cursor-pointer object-cover transition-transform group-hover:scale-110"
                                 onClick={() => setSelectedImage(v.br_document_url || null)}
                               />
                             )}
