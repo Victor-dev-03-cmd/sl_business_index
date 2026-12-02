@@ -11,7 +11,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Check, ChevronsUpDown, Tags } from "lucide-react";
+import { Check, ChevronDown, ChevronsUpDown, Tags } from "lucide-react";
 import * as LucideIcons from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -28,9 +28,10 @@ interface CategorySelectorProps {
   label?: string;
   placeholder?: string;
   buttonClassName?: string;
+  registrationStyle?: boolean;
 }
 
-export default function CategorySelector({ value, onChange, label = 'Category', placeholder = 'Select a category...', buttonClassName }: CategorySelectorProps) {
+export default function CategorySelector({ value, onChange, label = 'Category', placeholder = 'Select a category...', buttonClassName, registrationStyle = false }: CategorySelectorProps) {
   const [open, setOpen] = useState(false);
 
   const { data: categories = [], isLoading } = useQuery({
@@ -58,7 +59,7 @@ export default function CategorySelector({ value, onChange, label = 'Category', 
   }, [categories, value]);
 
   return (
-    <div className="w-full">
+    <div className={cn("w-full", registrationStyle && "slbi-registration-category")}>
       <label className="block text-sm font-normal text-gray-600 mb-2">{label} <span className="text-red-500">*</span></label>
       <div className="relative">
         <button
@@ -71,7 +72,7 @@ export default function CategorySelector({ value, onChange, label = 'Category', 
           <span className={cn("block truncate", !value && "text-gray-400")}>
             {value ? selectedCategory?.name || value : placeholder}
           </span>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          {registrationStyle ? <ChevronDown aria-hidden="true" strokeWidth={1.7} className="slbi-registration-chevron ml-2 h-4 w-4 shrink-0" /> : <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />}
         </button>
 
         {open && (
