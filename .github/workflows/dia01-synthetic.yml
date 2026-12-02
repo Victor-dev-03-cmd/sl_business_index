@@ -64,3 +64,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f tests/document-ai/br-v2-private-intake-fixture.sql
           psql -X -v ON_ERROR_STOP=1 -f docs/growth/BR_V2_PRIVATE_INTAKE_REVIEW_ONLY.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/document-ai/br-v2-private-intake.sql
+      - name: Test actual live scan receipt gate in disposable fixture
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f docs/growth/BR_V2_DIA_LIVE_REVIEW_ONLY.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/document-ai/br-v2-live-scan.sql
