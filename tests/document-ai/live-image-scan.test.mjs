@@ -54,3 +54,22 @@ test('unrelated image, quota denial, unsafe inspection and provider failure neve
  assert.equal((await scanDocumentImage({...base,transport:async()=>new Response('',{status:429})})).status,'SCAN_UNAVAILABLE');
  assert.equal((await scanDocumentImage({...base,transport:async()=>response({bad:true})})).status,'MANUAL_REVIEW_REQUIRED');
 });
+
+import {createHash} from 'node:crypto';
+import {verifyPrivateEvidence} from '../../lib/document-ai/private-evidence-scan.mjs';
+test('admin submission requires an owner-bound immutable evidence receipt',async()=>{
+ const ownerId='00000000-0000-4000-8000-000000000011',applicationId='00000000-0000-4000-8000-000000000012',bytes=Buffer.from('fictional-image');
+ const sha256=createHash('sha256').update(bytes).digest('hex');
+ const draft={ownerId,applicationId,state:'UPLOADING',consentRecorded:true,revision:1,form:{...form,registered:true},asOf:context.asOf,files:[{key:'proof',immutable:true,bytes,sha256}]};
+ let records=0;
+ const run=async(patch={})=>{
+  const responses=[c,e];
+  return verifyPrivateEvidence({env,actor:{id:ownerId,emailConfirmed:true,serverAuthenticated:true},applicationId,loadEvidence:async()=>draft,inspectImage:async()=>({inspected:true,mime:'image/png',bytes}),reserve:async()=>true,transport:async()=>response(responses.shift()),recordReceipt:async(receipt)=>{records++;assert.equal(receipt.ownerId,ownerId);assert.equal(receipt.revision,1);assert.equal(receipt.digests.proof,sha256);return true;},...patch});
+ };
+ assert.equal((await run()).canSubmit,true);assert.equal(records,1);
+ assert.equal((await run({recordReceipt:async()=>false})).canSubmit,false);
+ assert.equal((await run({loadEvidence:async()=>({...draft,ownerId:applicationId})})).canSubmit,false);
+ assert.equal((await run({loadEvidence:async()=>({...draft,files:[{...draft.files[0],sha256:'0'.repeat(64)}]})})).canSubmit,false);
+ assert.equal((await run({loadEvidence:async()=>({...draft,form:{...draft.form,registered:false}})})).canSubmit,false);
+ assert.equal(records,1);
+});
