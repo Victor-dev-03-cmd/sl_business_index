@@ -44,3 +44,26 @@ test('main page keeps management on demand and real dashboard API',()=>{
  assert.match(src,/enabled:staff&&!management/);
  assert.match(src,/Platform-wide financial totals require a verified billing aggregate/);
 });
+
+test('admin overview shares owner portal tokens and stays light on OS dark preference',()=>{
+ const src=readFileSync(new URL('../../app/admin/dashboard/page.tsx',import.meta.url),'utf8');
+ assert.match(src,/import \{neo\} from "\.\.\/\.\.\/vendor\/components\/neumorphic"/);
+ assert.match(src,/data-admin-appearance="light"/);
+ assert.match(src,/neo\.hero/);
+ assert.match(src,/neo\.card/);
+ assert.doesNotMatch(src,/\bdark:/);
+ assert.match(src,/h-\[200px\] w-full min-w-0 sm:h-\[230px\]/);
+});
+test('professional admin navigation keeps all routes and demand-driven navigation',()=>{
+ const src=readFileSync(new URL('../../app/admin/layout.tsx',import.meta.url),'utf8');
+ const menu=src.slice(src.indexOf('const adminMenuItems'),src.indexOf('const adminSections'));
+ const sections=src.slice(src.indexOf('const adminSections'),src.indexOf('const mobileQuickNav'));
+ const names=[...menu.matchAll(/name: "([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(names.length,18);
+ for(const name of names)assert.ok(sections.includes(JSON.stringify(name)),name+' is missing');
+ assert.match(src,/data-admin-portal="professional"/);
+ assert.match(src,/href=\{item.href\} prefetch=\{false\}/);
+ assert.match(src,/searchResults\.map/);
+ assert.match(src,/aria-current=\{isActive\?"page":undefined\}/);
+ assert.match(src,/mobileDrawerOpen&&<div/);
+});
