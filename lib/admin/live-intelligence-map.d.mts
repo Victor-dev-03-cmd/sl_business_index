@@ -1,0 +1,9 @@
+export type MapBucket={name:string;count:number;x:number;y:number};
+export type DirectoryMap={total:number;unmapped:number;buckets:MapBucket[]};
+export const MIN_VISITOR_GROUP:5;
+export const GRID_DEGREES:number;
+export function directoryBuckets(rows:{status:unknown;latitude:unknown;longitude:unknown}[]|null):DirectoryMap|null;
+export function visibleVisitorBuckets(rows:{name:string;count:number;x?:number;y?:number}[]|null|undefined,knownNames:string[]):MapBucket[];
+export type OrbitMatrix={a:number;b:number;c:number;d:number;e:number;f:number};
+export function orbitMatrix(yaw:number,pitch:number,zoom:number):OrbitMatrix;
+export function projectPoint(matrix:OrbitMatrix,x:number,y:number):{x:number;y:number};
