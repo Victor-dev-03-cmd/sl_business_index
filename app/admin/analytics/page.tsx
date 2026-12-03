@@ -1,250 +1,98 @@
 "use client";
+import {useEffect,useState,type ReactNode} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {useRouter} from "next/navigation";
+import Link from "next/link";
+import {Activity,ArrowRight,BarChart3,Building2,CalendarDays,ChartNoAxesCombined,Download,ExternalLink,Eye,Globe2,Layers3,Mail,MousePointerClick,RefreshCw,ShieldCheck,Sparkles,Star,Users,Wallet,Wifi,type LucideIcon} from "lucide-react";
+import {useUser} from "@/lib/hooks/useUser";
+import {useLiveActivity} from "@/app/components/LivePresenceProvider";
+import {neo} from "../../vendor/components/neumorphic";
+import {Trend,Ranked,Donut,Unavailable,formatNumber as fmt,type Point,type Group} from "./IntelligenceCharts";
 
-import React, { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { supabase } from "@/lib/supabaseClient";
-import { useQuery } from "@tanstack/react-query";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  TrendingUp,
-  Users,
-  Building2,
-  ArrowUpRight,
-  ArrowDownRight,
-  DollarSign,
-  ExternalLink,
-} from "lucide-react";
-
-// Use dynamic import for the charts component to avoid hydration issues
-const AnalyticsCharts = dynamic(() => import("./AnalyticsCharts"), {
-  ssr: false,
-  loading: () => (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      <div className="h-[400px] bg-white rounded-[6px] border border-gray-300 animate-pulse" />
-      <div className="h-[400px] bg-white rounded-[6px] border border-gray-300 animate-pulse" />
-    </div>
-  ),
-});
-
-export default function AdminAnalyticsPage() {
-  const { data: stats, isLoading: loading, isError, refetch } = useQuery({
-    queryKey: ["admin-global-analytics"],
-    queryFn: async () => {
-      const [
-        usersRes,
-        businessesRes,
-        pendingBizRes,
-        verifRes,
-        revenueRes,
-        logsRes,
-      ] = await Promise.all([
-        supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase
-          .from("businesses")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "approved"),
-        supabase
-          .from("businesses")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "pending"),
-        supabase
-          .from("verifications")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "pending"),
-        supabase.from("invoices").select("amount").eq("status", "paid"),
-        supabase.from("analytics_logs").select("event_type, city"),
-      ]);
-
-      if ([usersRes,businessesRes,pendingBizRes,verifRes,revenueRes,logsRes].some(result=>result.error)) throw Error("Analytics query failed");
-      const totalRevenue =
-        revenueRes.data?.reduce((acc, curr) => acc + (curr.amount || 0), 0) ||
-        0;
-
-      // Process district data
-      const districtCounts: Record<string, number> = {};
-      logsRes.data?.forEach((log) => {
-        if (log.city) {
-          districtCounts[log.city] = (districtCounts[log.city] || 0) + 1;
-        }
-      });
-      const districtData = Object.entries(districtCounts)
-        .map(([name, value]) => ({ name, value }))
-        .sort((a, b) => b.value - a.value)
-        .slice(0, 10);
-
-      // Process growth data (mock for visualization)
-      const growthData = [
-        { month: "Jan", count: 45 },
-        { month: "Feb", count: 52 },
-        { month: "Mar", count: 61 },
-        { month: "Apr", count: 58 },
-        { month: "May", count: 72 },
-        { month: "Jun", count: 85 },
-      ];
-
-      return {
-        totalUsers: usersRes.count || 0,
-        totalBusinesses: businessesRes.count || 0,
-        pendingRequests: (pendingBizRes.count || 0) + (verifRes.count || 0),
-        totalRevenue,
-        districtData,
-        growthData,
-        totalViews:
-          logsRes.data?.filter((l) => l.event_type === "view").length || 0,
-      };
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-
-  if(isError)return <div role="alert" className="p-8 text-sm text-gray-700">Analytics could not be loaded. <button type="button" onClick={()=>void refetch()} className="underline">Retry</button></div>;
-
-  const statCards = [
-    {
-      name: "Total Users",
-      value: stats?.totalUsers || 0,
-      change: "+12%",
-      trending: "up",
-      icon: Users,
-      color: "blue",
-    },
-    {
-      name: "Active Businesses",
-      value: stats?.totalBusinesses || 0,
-      change: "+5%",
-      trending: "up",
-      icon: Building2,
-      color: "brand-dark",
-    },
-    {
-      name: "Pending Requests",
-      value: stats?.pendingRequests || 0,
-      change: "+3",
-      trending: "up",
-      icon: TrendingUp,
-      color: "brand-blue",
-    },
-    {
-      name: "Total Revenue",
-      value: `LKR ${stats?.totalRevenue.toLocaleString() || 0}`,
-      change: "+18%",
-      trending: "up",
-      icon: DollarSign,
-      color: "brand-gold",
-    },
-  ];
-
-  const getStatColors = (color: string) => {
-    switch (color) {
-      case "brand-dark":
-        return "bg-brand-dark/10 text-brand-dark";
-      case "brand-blue":
-        return "bg-brand-blue/10 text-brand-blue";
-      case "brand-gold":
-        return "bg-brand-sand/20 text-brand-gold";
-      case "blue":
-        return "bg-blue-50 text-blue-600";
-      default:
-        return "bg-gray-50 text-gray-600";
-    }
-  };
-
-  return (
-    <div className="min-h-full bg-gray-50/50 transition-colors">
-      <main className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-          <div>
-            <h1 className="text-2xl font-normal text-brand-dark">
-              Global Insights
-            </h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Real-time overview of platform performance and growth.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <a
-              href="https://clarity.microsoft.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 bg-brand-dark text-white rounded-[6px] text-sm font-normal shadow-sm hover:bg-brand-blue transition-all"
-            >
-              <ExternalLink size={14} /> Clarity Dashboard
-            </a>
-          </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {statCards.map((stat) => (
-            <div
-              key={stat.name}
-              className="bg-white p-6 rounded-[6px] border border-gray-300 shadow-sm hover:shadow-md transition-shadow group"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div
-                  className={`p-2.5 rounded-[6px] ${getStatColors(stat.color)} group-hover:scale-110 transition-transform`}
-                >
-                  <stat.icon size={20} />
-                </div>
-                <div
-                  className={`flex items-center gap-1 text-[11px] font-normal ${stat.trending === "up" ? "text-brand-blue" : "text-red-600"}`}
-                >
-                  {stat.trending === "up" ? (
-                    <ArrowUpRight size={12} />
-                  ) : (
-                    <ArrowDownRight size={12} />
-                  )}
-                  {stat.change}
-                </div>
-              </div>
-              <div>
-                <p className="text-sm font-normal text-gray-500">{stat.name}</p>
-                <div className="text-2xl font-normal text-gray-900 mt-1">
-                  {loading ? <Skeleton className="h-8 w-20" /> : stat.value}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Charts Section */}
-        {!loading && stats && (
-          <AnalyticsCharts
-            growthData={stats.growthData}
-            districtData={stats.districtData}
-          />
-        )}
-
-        {/* Realtime Status Summary */}
-        <div className="mt-8 bg-white rounded-[6px] border border-gray-300 p-8 shadow-sm">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div className="space-y-2">
-              <p className="text-xs text-gray-400 uppercase tracking-widest">
-                Platform Health
-              </p>
-              <div className="flex items-center justify-center gap-2">
-                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-                <span className="text-xl font-medium text-gray-900">
-                  Optimal
-                </span>
-              </div>
-            </div>
-            <div className="space-y-2 border-y border-gray-100 md:border-x md:border-y-0 py-6 md:py-0">
-              <p className="text-xs text-gray-400 uppercase tracking-widest">
-                Active Users
-              </p>
-              <span className="text-3xl font-medium text-brand-dark">
-                {stats?.totalUsers || 0}
-              </span>
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs text-gray-400 uppercase tracking-widest">
-                Clarity Integration
-              </p>
-              <span className="text-xl font-medium text-blue-600">Active</span>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
-  );
+type Metric=number|null;
+type Platform={
+ generatedAt:string;startDate:string;endDate:string;trafficAllowed:boolean;
+ totals:Record<string,number>;series:Point[];listingStatus:Group[];plans:Group[];ratings:Group[];
+ marketing:Record<string,number>;campaignStatus:Group[];leadStatus:Group[];rollouts:{app:string;status:string}[];
+};
+type GoogleReport={status:"ready"|"not_configured"|"unavailable";totals:Record<string,Metric>|null;series:Point[]|null;channels:Group[]|null;devices:Group[]|null;countries:Group[]|null;updatedAt?:string;timeZone?:string|null};
+type LiveReport={status:"ready"|"not_configured"|"unavailable";total?:Metric;countries?:{name:string;count:number}[];cities?:{name:string;count:number}[];updatedAt?:string};
+type View="overview"|"audience"|"vendors"|"marketing"|"billing";
+const views=[{id:"overview",name:"Executive overview",Icon:Layers3},{id:"audience",name:"Audience & traffic",Icon:Globe2},{id:"vendors",name:"Vendor intelligence",Icon:Building2},{id:"marketing",name:"Marketing studio",Icon:Sparkles},{id:"billing",name:"Subscriptions",Icon:Wallet}] as const;
+const muted="text-[#6f7078]";
+const orange="#ff7900",black="#34343b",gray="#a2a2ab";
+const panel=neo.card+" p-4 sm:p-5";
+const sum=(data:Platform|undefined,key:string):Metric=>!data||data.series.some(p=>typeof p[key]!=="number")?null:data.series.reduce((s,p)=>s+Number(p[key]),0);
+const displayTime=(v:string|undefined)=>v?new Intl.DateTimeFormat("en-LK",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Colombo"}).format(new Date(v)):"—";
+const tools:Record<string,string>={"brand-kit":"Business Brand Kit","campaign-planner":"Campaign Planner","caption-lab":"AI Caption Lab","content-calendar":"Content Calendar","email-marketing":"Email Marketing","leads-crm":"Leads CRM","leads-workspace":"Marketing Leads","plugin-connectors":"Plugin Connectors","poster-editor":"AI Poster Studio","social-marketing":"Social Marketing","voice-agent":"Calls & Messages Agent","workflow-automation":"Marketing Automations"};
+async function readReport<T>(url:string,signal:AbortSignal):Promise<T>{const res=await fetch(url,{cache:"no-store",credentials:"same-origin",signal});if(!res.ok)throw Error("Report unavailable");return res.json();}
+function Kpi({label,value,detail,icon:Icon}:{label:string;value:Metric|undefined;detail:string;icon:LucideIcon}){
+ return <article className={panel+" flex min-h-[116px] flex-col gap-2"}><div className="flex items-start justify-between gap-2"><span className="text-xs font-medium text-[#6f7078]">{label}</span><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#fff2e8] text-[#b95b08]"><Icon size={17} strokeWidth={1.7}/></span></div><p className="text-[28px] font-semibold tracking-[-.04em] tabular-nums">{fmt(value)}</p><p className={"mt-auto text-[11px] leading-4 "+muted}>{detail}</p></article>;
+}
+function Card({title,detail,icon:Icon,children,wide=false}:{title:string;detail:string;icon:LucideIcon;children:ReactNode;wide?:boolean}){
+ return <article className={panel+(wide?" xl:col-span-2":"")}><header className="mb-4 flex items-start justify-between gap-2"><div><h2 className="text-[14px] font-semibold">{title}</h2><p className={"mt-1 text-xs leading-5 "+muted}>{detail}</p></div><Icon size={19} className="shrink-0 text-[#c65c04]" strokeWidth={1.7}/></header>{children}</article>;
+}
+function SectionTitle({title,detail}:{title:string;detail:string}){return <div><h2 className="text-[19px] font-semibold tracking-tight">{title}</h2><p className={"mt-1 text-xs "+muted}>{detail}</p></div>;}
+function Shortcut({href,title,detail}:{href:string;title:string;detail:string}){return <Link prefetch={false} href={href} className={neo.tile+" flex items-center justify-between gap-3 p-4"}><div><p className="text-xs font-semibold">{title}</p><p className={"mt-1 text-[11px] "+muted}>{detail}</p></div><ArrowRight size={16} className="shrink-0 text-[#c65c04]"/></Link>;}
+function exportSummary(data:Platform,days:number){
+ // Fixed schema, numeric aggregates only. No vendor identifiers or free text.
+ const rows=[["Scope","Metric","Value"],...Object.entries(data.totals).map(([k,v])=>["All time",k,String(v)]),...Object.entries(data.marketing).map(([k,v])=>[k==="connectedAccounts"?"Current":days+" days",k,String(v)]),...["users","listings","leads","campaigns","views","calls","locations","submissions"].map(k=>[days+" days",k,String(sum(data,k)??"Unavailable")])];
+ const blob=new Blob([rows.map(row=>row.join(",")).join("\n")],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="slbi-admin-analytics-"+data.endDate+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+export default function AdminAnalyticsPage(){
+ const router=useRouter();const {data:account,isLoading:identityLoading}=useUser();const uid=account?.id,role=account?.role;
+ const staff=Boolean(uid&&["admin","ceo"].includes(role??""));
+ const [view,setView]=useState<View>("overview"),[days,setDays]=useState(30);
+ const live=useLiveActivity();
+ useEffect(()=>{if(!identityLoading&&!staff)router.replace(uid?"/":"/login");},[identityLoading,staff,uid,router]);
+ const platform=useQuery<Platform>({queryKey:["admin-analytics-v2",uid,role,days],enabled:staff,queryFn:({signal})=>readReport("/api/admin/analytics?days="+days,signal),staleTime:60000,retry:false,refetchOnWindowFocus:false});
+ const google=useQuery<GoogleReport>({queryKey:["admin-ga4-v2",uid,role,days],enabled:staff&&view==="audience",queryFn:({signal})=>readReport("/api/admin/analytics/google?days="+days,signal),staleTime:600000,retry:false,refetchOnWindowFocus:false});
+ const realtime=useQuery<LiveReport>({queryKey:["admin-analytics-live",uid,role],enabled:staff&&(view==="overview"||view==="audience"),queryFn:({signal})=>readReport("/api/live-visitors",signal),staleTime:60000,retry:false,refetchInterval:view==="audience"?60000:false,refetchIntervalInBackground:false,refetchOnWindowFocus:false});
+ if(identityLoading||!staff)return <div role="status" className="p-6 text-sm">Verifying staff access…</div>;
+ const d=platform.data,t=d?.totals,m=d?.marketing,g=google.data,gr=realtime.data;
+ const gaReady=g?.status==="ready",liveReady=gr?.status==="ready";
+ const readyTools=d?.rollouts.filter(x=>x.status==="live").length;
+ const viewCount=sum(d,"views"),callCount=sum(d,"calls"),leadCount=sum(d,"leads");
+ const interaction=[{name:"Page views",value:viewCount},{name:"Call clicks",value:callCount},{name:"Location clicks",value:sum(d,"locations")},{name:"Lead form submissions",value:sum(d,"submissions")}];
+ const interactions=interaction.some(x=>x.value===null)?null:interaction.map(x=>({name:x.name,value:x.value!}));
+ const groups=(x:{name:string;count:number}[]|undefined)=>x?.map(v=>({name:v.name,value:v.count})).slice(0,12);
+ const refresh=()=>{void platform.refetch();if(view==="audience")void google.refetch();if(view==="overview"||view==="audience")void realtime.refetch();};
+ const busy=platform.isFetching||(view==="audience"&&google.isFetching)||((view==="overview"||view==="audience")&&realtime.isFetching);
+ return <div data-admin-analytics="v2" className="min-h-full bg-[#fafafa] text-[#202024]"><div className={neo.page+" px-4 py-5 sm:px-6 lg:px-8 lg:py-7"}>
+ <header className={neo.hero+" grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px] items-center"}><div><p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.15em] text-[#777780]"><span className="size-2 rounded-full bg-[#ff7900]"/> SLBI / ANALYTICS INTELLIGENCE</p><h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-[36px]">See the whole platform. <span className="text-[#e87508]">In detail.</span></h1><p className={"mt-2 max-w-2xl text-[13px] leading-6 "+muted}>Website audiences, directory growth, vendor engagement and Marketing Studio adoption in a single administrative workspace.</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={refresh} disabled={busy} className={neo.button}><RefreshCw size={15} className={busy?"motion-safe:animate-spin":""}/> Refresh reports</button><button type="button" disabled={!d} onClick={()=>d&&exportSummary(d,days)} className={neo.button}><Download size={15}/> Export platform CSV</button><a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" className={neo.button}><ExternalLink size={14}/> Google Analytics</a><a href="https://clarity.microsoft.com/" target="_blank" rel="noopener noreferrer" className={neo.button}><ExternalLink size={14}/> Clarity</a></div></div>
+ <div className="relative isolate overflow-hidden rounded-[18px] bg-[#202024] p-5 text-white"><div aria-hidden="true" className="absolute -right-10 -top-16 size-40 rounded-full border-[20px] border-[#ff7900]/15"/><p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#c7c7cd]">Platform pulse</p><p className="mt-2 text-[38px] font-semibold tabular-nums">{fmt(live.count)}</p><p className="text-xs text-[#c7c7cd]">Live public-page connections</p><div className="mt-4 border-t border-[#414148] pt-3 text-[11px] text-[#c7c7cd]">GA4 active users · last 30 min <strong className="ml-2 text-[#ffab5e]">{liveReady?fmt(gr?.total):"—"}</strong></div><p className="mt-2 text-[10px] text-[#c7c7cd]">Presence connections and GA4 users are separate measures.</p></div></header>
+ <div className="flex flex-wrap items-center justify-between gap-3"><nav aria-label="Analytics report category" className="flex flex-wrap gap-1 rounded-xl border border-[#e9e9ee] bg-white p-1.5">{views.map(({id,name,Icon})=><button key={id} type="button" aria-pressed={view===id} onClick={()=>setView(id)} className={"flex min-h-9 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium "+(view===id?"bg-[#fff0e5] text-[#a94c00]":"text-[#67676f] hover:bg-[#f7f7f9]")}><Icon size={15}/>{name}</button>)}</nav><div className="flex items-center gap-1 rounded-xl border border-[#e9e9ee] bg-white p-1.5" aria-label="Reporting period">{[7,30,90].map(n=><button key={n} type="button" onClick={()=>setDays(n)} aria-pressed={days===n} className={"min-h-9 rounded-lg px-3 text-xs font-medium "+(days===n?"bg-[#202024] text-white":"text-[#67676f] hover:bg-[#f7f7f9]")}>{n} days</button>)}</div></div>
+ <div className="flex flex-wrap justify-between gap-2 text-[11px] text-[#6f7078]"><span className="flex items-center gap-1.5"><CalendarDays size={14}/> {d?d.startDate+" – "+d.endDate:"Selected period"} · Sri Lanka time · today partial</span><span aria-live="polite">{busy?"Loading reports…":"Platform updated "+displayTime(d?.generatedAt)}</span></div>
+ {platform.isError&&<div role="alert" className="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs text-orange-900">Platform report unavailable. <button onClick={()=>void platform.refetch()} className="font-semibold underline">Retry</button></div>}
+ {view==="overview"&&<>
+ <SectionTitle title="Executive performance" detail="All-time platform records and selected-period activity."/>
+ <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 xl:grid-cols-4"><Kpi label="Total accounts" value={t?.users} detail="All-time profiles" icon={Users}/><Kpi label="Published businesses" value={t?.approved} detail="Approved legacy listings" icon={Building2}/><Kpi label="Recorded views" value={viewCount} detail={days+" days · directory view events"} icon={Eye}/><Kpi label="Customer enquiries" value={leadCount} detail={days+" days · lead records"} icon={Mail}/></div>
+ <div className="grid gap-4 xl:grid-cols-3"><Card title="Platform acquisition" detail="Daily new accounts and listings" icon={ChartNoAxesCombined} wide><Trend points={d?.series} lines={[{key:"users",label:"New accounts",color:orange},{key:"listings",label:"New listings",color:black}]}/></Card><Card title="Listing status" detail="Current legacy records, not private registrations" icon={Building2}><Donut rows={d?.listingStatus} label="Listings"/></Card><Card title="Directory engagement" detail="Recorded website events · not unique people" icon={Activity} wide><Trend points={d?.series} lines={[{key:"views",label:"Views",color:orange},{key:"calls",label:"Call clicks",color:black},{key:"locations",label:"Location clicks",color:gray}]}/></Card><Card title="Review queue" detail="Current legacy review workload" icon={ShieldCheck}><Ranked rows={t?[{name:"Listing requests",value:t.pending},{name:"Evidence verifications",value:t.verifications},{name:"Review moderation",value:t.reviewQueue}]:null}/><p className="mt-4 text-xs text-[#6f7078]">Private registration review is separate.</p><Link href="/admin/verifications" prefetch={false} className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-[#a94c00]">Review workspace <ArrowRight size={14}/></Link></Card></div>
+ </>}
+ {view==="audience"&&<>
+ <SectionTitle title="Audience intelligence" detail="GA4 historical reports use the existing property and read-only credentials. Completed days through yesterday in the property's timezone."/>
+ <div className="flex flex-wrap gap-2 text-[11px] text-[#6f7078]"><span className="rounded-lg border bg-white px-3 py-2">GA4: {google.isFetching?"Loading":google.isError?"Unavailable":g?.status==="ready"?"Report received":g?.status==="not_configured"?"Not configured":"Unavailable"}</span><span className="rounded-lg border bg-white px-3 py-2">Last refreshed: {displayTime(g?.updatedAt)}</span><span className="rounded-lg border bg-white px-3 py-2">Property timezone: {g?.timeZone??"—"}</span></div>
+ <div className="grid gap-3 min-[390px]:grid-cols-2 xl:grid-cols-5"><Kpi label="Active users" value={gaReady?g?.totals?.activeUsers:null} detail="GA4 deduplicated period total" icon={Users}/><Kpi label="Sessions" value={gaReady?g?.totals?.sessions:null} detail="GA4 completed reporting days" icon={Activity}/><Kpi label="Page & screen views" value={gaReady?g?.totals?.screenPageViews:null} detail="GA4 recorded views" icon={Eye}/><Kpi label="Engaged sessions" value={gaReady?g?.totals?.engagedSessions:null} detail="GA4 engagement definition" icon={MousePointerClick}/><Kpi label="New users" value={gaReady?g?.totals?.newUsers:null} detail="GA4 reporting identity" icon={Users}/></div>
+ <div className="grid gap-4 xl:grid-cols-3"><Card title="Audience acquisition trend" detail="Daily active users and sessions; daily users do not sum to period unique users" icon={ChartNoAxesCombined} wide><Trend points={gaReady?g?.series:null} lines={[{key:"activeUsers",label:"Daily active users",color:orange},{key:"sessions",label:"Sessions",color:black}]}/></Card><Card title="Traffic channels" detail="GA4 session default channel groups" icon={Layers3}><Ranked rows={gaReady?g?.channels:null}/></Card><Card title="Views by day" detail="GA4 recorded page and screen views" icon={BarChart3} wide><Trend kind="bar" points={gaReady?g?.series:null} lines={[{key:"views",label:"Views",color:orange}]}/></Card><Card title="Device mix" detail="Displayed session groups only" icon={Eye}><Donut rows={gaReady?g?.devices:null} label="Shown sessions"/></Card><Card title="Countries" detail="GA4 historical active-user groups; not additive unique users" icon={Globe2}><Ranked rows={gaReady?g?.countries:null}/></Card><Card title="Live countries" detail="GA4 recent active users · last 30 minutes" icon={Wifi}><Ranked rows={liveReady?groups(gr?.countries):null}/></Card><Card title="Sri Lanka cities" detail="GA4 recent regional groups of five or more" icon={Globe2}><Ranked rows={liveReady?groups(gr?.cities):null}/></Card><Card title="Recorded directory events" detail="Separate SLBI first-party event stream" icon={Activity} wide><Trend kind="bar" points={d?.series} lines={[{key:"views",label:"Views",color:orange},{key:"calls",label:"Call clicks",color:black}]}/></Card><Card title="Interaction breakdown" detail="Recorded events, not a conversion funnel" icon={MousePointerClick}><Ranked rows={interactions}/></Card></div>
+ <p className="text-[11px] leading-5 text-[#6f7078]">Historical breakdowns omit groups below five and incomplete or thresholded reports. Empty or unavailable reports are not treated as zero. GA4 can be delayed and is affected by consent and reporting identity.</p>
+ </>}
+ {view==="vendors"&&<>
+ <SectionTitle title="Vendor intelligence" detail="Platform-wide aggregates from the same business, lead and review records used by individual vendor workspaces."/>
+ <div className="grid gap-3 min-[390px]:grid-cols-2 xl:grid-cols-4"><Kpi label="Vendor profiles" value={t?.vendors} detail="All-time vendor accounts" icon={Users}/><Kpi label="Business records" value={t?.listings} detail="All-time legacy directory" icon={Building2}/><Kpi label="Enquiries received" value={leadCount} detail={days+" days"} icon={Mail}/><Kpi label="Call clicks" value={callCount} detail={days+" days · recorded events"} icon={MousePointerClick}/></div>
+ <div className="grid gap-4 xl:grid-cols-3"><Card title="Listing acquisition" detail="Daily new legacy business records" icon={Building2} wide><Trend points={d?.series} lines={[{key:"listings",label:"Listings",color:orange}]}/></Card><Card title="Listing health" detail="Current listing statuses" icon={ShieldCheck}><Donut rows={d?.listingStatus} label="Listings"/></Card><Card title="Enquiry trends" detail="New customer lead records by day" icon={ChartNoAxesCombined} wide><Trend kind="bar" points={d?.series} lines={[{key:"leads",label:"New enquiries",color:orange}]}/></Card><Card title="Enquiry status" detail="Current status of leads created in selected period" icon={Mail}><Donut rows={d?.leadStatus} label="Leads"/></Card><Card title="Customer ratings" detail="Approved reviews only · all time" icon={Star}><Ranked rows={d?.ratings}/></Card><Card title="Engagement" detail="Directory interactions across vendors" icon={Activity} wide><Ranked rows={interactions}/></Card></div>
+ <div className="grid gap-3 md:grid-cols-2"><Shortcut href="/admin/businesses" title="Manage businesses" detail="Open existing listing controls"/><Shortcut href="/admin/users" title="Manage vendors and accounts" detail="Open the account directory"/></div>
+ </>}
+ {view==="marketing"&&<>
+ <SectionTitle title="Marketing Studio intelligence" detail="Operational adoption across vendor workspaces; draft/job records are not verified sends, reach or sales."/>
+ <div className="grid gap-3 min-[390px]:grid-cols-2 xl:grid-cols-4"><Kpi label="Campaign records" value={m?.campaignRecords} detail={days+" days · created records"} icon={CalendarDays}/><Kpi label="Poster jobs" value={m?.posterJobs} detail={days+" days · includes unsuccessful jobs"} icon={Sparkles}/><Kpi label="AI caption drafts" value={m?.captionDrafts} detail={days+" days · draft outputs"} icon={Sparkles}/><Kpi label="Connected accounts" value={m?.connectedAccounts} detail="Current connected records" icon={Globe2}/></div>
+ <div className="grid gap-4 xl:grid-cols-3"><Card title="Campaign creation" detail="Daily campaign records" icon={ChartNoAxesCombined} wide><Trend points={d?.series} lines={[{key:"campaigns",label:"Campaigns",color:orange}]}/></Card><Card title="Campaign workflow" detail="Current status of campaigns created in period" icon={CalendarDays}><Donut rows={d?.campaignStatus} label="Campaigns"/></Card><Card title="Tool activity records" detail="Distinct types of records, not comparable unique user adoption" icon={Layers3} wide><Ranked rows={m?[{name:"Campaign records",value:m.campaignRecords},{name:"Poster jobs",value:m.posterJobs},{name:"Caption drafts",value:m.captionDrafts},{name:"Email drafts",value:m.emailDrafts},{name:"Email test requests",value:m.emailTests}]:null}/></Card><Card title="Email activity" detail="Email drafts and test-send requests only" icon={Mail}><Kpi label="Email drafts" value={m?.emailDrafts} detail={days+" days"} icon={Mail}/><p className="mt-3 text-xs text-[#6f7078]">Test requests: {fmt(m?.emailTests)} · production sent/delivered/bounced metrics unavailable.</p></Card><Card title="Credit job operations" detail="Jobs created in selected period; not money or token spend" icon={Activity}><Ranked rows={m?[{name:"All jobs",value:m.creditJobs},{name:"Completed jobs",value:m.completedCreditJobs}]:null}/></Card><Card title="Tool availability" detail="Current recorded rollout state, not measured usage" icon={Layers3} wide><div className="mb-3 text-sm font-semibold">{fmt(readyTools)} / {fmt(d?.rollouts.length)} tools live</div><div className="grid gap-2 sm:grid-cols-2">{d?.rollouts.map(tool=><div key={tool.app} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[#ececef] px-3 py-2 text-xs"><span className="truncate font-medium">{tools[tool.app]??tool.app}</span><span className={"shrink-0 rounded-md px-2 py-1 text-[10px] "+(tool.status==="live"?"bg-[#fff0e5] text-[#a94c00]":"bg-[#f4f4f5] text-[#6f7078]")}>{tool.status==="live"?"Live":tool.status==="coming_soon"?"Coming soon":"Other"}</span></div>)}</div>{!d&&<Unavailable/>}</Card></div>
+ <p className="text-xs text-[#6f7078]">No campaign content, email recipients, credentials or individual vendor records are exposed in this aggregate view. Per-tool event instrumentation and individual vendor drill-down are separate next steps.</p>
+ </>}
+ {view==="billing"&&<>
+ <SectionTitle title="Subscription intelligence" detail="Current subscription records and recorded invoice status. Financial revenue requires a verified billing ledger."/>
+ <div className="grid gap-3 min-[390px]:grid-cols-2 xl:grid-cols-3"><Kpi label="Active subscriptions" value={t?.activeSubscriptions} detail="All-time active subscription records" icon={Wallet}/><Kpi label="Paid invoice records" value={t?.paidInvoiceRecords} detail="Records marked paid; not cash received" icon={Wallet}/><Kpi label="Revenue" value={null} detail="Verified currency and settlement totals unavailable" icon={Wallet}/></div><div className="grid gap-4 xl:grid-cols-3"><Card title="Subscription distribution" detail="Current active records by stored plan name" icon={Wallet} wide><Donut rows={d?.plans} label="Subscriptions"/></Card><Card title="Billing workspace" detail="Review subscriptions and payment workflows in their existing management area" icon={ShieldCheck}><Shortcut href="/admin/billing" title="Open billing" detail="Subscription and payment management"/></Card></div>
+ </>}
+ <footer className="border-t border-[#ededf0] pt-4 text-[11px] leading-5 text-[#6f7078]">Sources: SLBI database aggregate report, existing first-party presence, Google Analytics Data API. No sample data or estimated growth percentages. GA4 uses its existing configured property and standard API quotas; no new paid service or tracking added. Clarity opens its existing external workspace and is not a verified integration-health indicator.</footer>
+ </div></div>;
 }
