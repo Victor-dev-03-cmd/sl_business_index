@@ -14,4 +14,4 @@ jobs:
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - run: bun test tests/admin/user-directory-query.test.mjs tests/admin/command-center.test.mjs
+      - run: bun test tests/admin/user-directory-query.test.mjs tests/admin/command-center.test.mjs tests/admin/live-intelligence-map.test.mjs
