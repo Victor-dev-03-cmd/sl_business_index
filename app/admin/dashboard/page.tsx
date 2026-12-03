@@ -9,6 +9,8 @@ import {useUser} from "@/lib/hooks/useUser";
 import {Activity,ArrowRight,ArrowUpRight,BarChart3,Building2,CalendarDays,ChevronRight,Eye,FileCheck2,RefreshCw,ShieldCheck,Users,Wallet,Layers3,MapPin,Store,MousePointerClick,Settings2,Star} from "lucide-react";
 import type {LucideIcon} from "lucide-react";
 import {neo} from "../../vendor/components/neumorphic";
+import type {DirectoryMap} from "@/lib/admin/live-intelligence-map.mjs";
+const LiveIntelligenceMap=dynamic(()=>import("./LiveIntelligenceMap"),{ssr:false,loading:()=> <div role="status" className="min-h-[320px] rounded-2xl border bg-white p-5 text-xs text-neutral-500">Preparing regional intelligence…</div>});
 
 const BusinessManagement=dynamic(()=>import("./LegacyBusinessManagement"),{loading:()=> <div className="p-8 text-sm text-neutral-500" role="status">Loading listing management…</div>});
 type Group={name:string;value:number};
@@ -17,7 +19,7 @@ type Overview={
  generatedAt:string;days:string[];
  totals:{users:Metric;businesses:Metric;vendors:Metric;approved:Metric;pending:Metric;rejected:Metric;other:Metric;verifications:Metric;reviews:Metric;activeSubscriptions:Metric;views:Metric};
  series:{users:number[]|null;businesses:number[]|null;views:number[]|null};
- categories:Group[]|null;cities:Group[]|null;events:Group[]|null;incomplete:string[];
+ categories:Group[]|null;cities:Group[]|null;events:Group[]|null;directoryMap?:DirectoryMap|null;incomplete:string[];
 };
 const fmt=(n:Metric|undefined)=>n==null?"—":new Intl.NumberFormat("en-LK").format(n);
 const sum=(a:number[]|null|undefined)=>a?a.reduce((x,y)=>x+y,0):null;
@@ -120,6 +122,7 @@ export default function AdminDashboard(){
  <Kpi label="Vendors" value={t?.vendors} detail="All-time vendor profiles" icon={Store} href="/admin/users"/>
  <Kpi label="Page views" value={t?.views} detail={"Selected "+days+" days"} icon={Eye} href="/admin/analytics"/>
  </section>
+ <LiveIntelligenceMap directory={d?.directoryMap} events={d?.events} days={days} accountId={uid} role={account?.role??undefined}/>
  <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
  <article className={panel+" overflow-hidden xl:col-span-8"}><Heading title="Acquisition trends" detail="Daily new profiles and legacy listings" icon={Activity}/><GrowthChart dates={d?.days??[]} users={d?.series.users??null} businesses={d?.series.businesses??null}/></article>
  <article className={panel+" xl:col-span-4"}><Heading title="Action center" detail="Review and manage outstanding work" icon={FileCheck2}/><div className="space-y-2.5"><Action title="Business requests" detail="Legacy listing approvals" count={t?.pending??null} href="/admin/requests" icon={Building2}/><Action title="Private registrations" detail="Manual document review · BR / NIC" href="/admin/verifications" icon={ShieldCheck}/><Action title="Legacy verifications" detail="Pending evidence requests" count={t?.verifications??null} href="/admin/verifications" icon={FileCheck2}/><Action title="Review moderation" detail="Pending customer reviews" count={t?.reviews??null} href="/admin/review-queue" icon={Star}/></div></article>
