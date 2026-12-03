@@ -38,8 +38,8 @@ export default function LiveIntelligenceMap({directory,events,days,accountId,rol
  const located=buckets.reduce((s,b)=>s+b.count,0);
  const active=buckets.find(b=>b.name===selected);
  const meta={
-  live:{label:"Active public-page connections",source:"Ephemeral presence · Sri Lanka",note:"Approximate province groups only. Connections are not unique people."},
-  traffic:{label:"Recent active users",source:"GA4 · last 30 minutes",note:"Analytics estimates, subject to reporting delay and privacy thresholds."},
+  live:{label:"Known Sri Lanka connections",source:"Ephemeral presence · Sri Lanka",note:"Only connections with a known Sri Lanka country estimate. Approximate province groups, not unique people."},
+  traffic:{label:"Recent active users",source:"GA4 · last 30 minutes"+(report.data?.updatedAt?" · "+new Intl.DateTimeFormat("en-LK",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Colombo"}).format(new Date(report.data.updatedAt)):""),note:"Analytics estimates, subject to reporting delay and privacy thresholds."},
   directory:{label:"Published listings",source:"Approved directory · all time",note:"Approximate 0.1° area cells, not individual listing addresses."},
   email:{label:"Sent email events",source:"Email provider event source required",note:"Recipient location is not collected. No geographic email events are available."},
   engagement:{label:"Recorded interactions",source:"Selected "+days+" days",note:"Event counts are available; reliable geographic attribution is not."},
@@ -70,7 +70,7 @@ export default function LiveIntelligenceMap({directory,events,days,accountId,rol
    {!large&&<button type="button" className={control} onClick={()=>setExpanded(true)} aria-label="Expand intelligence map"><Maximize2 size={15}/></button>}
   </div></div>
   <div className="relative overflow-hidden">
-   <svg viewBox="0 0 700 420" aria-label="Interactive Sri Lanka dotted relief map. Use the orbit controls or drag to rotate and tilt." role="img" className={"block w-full select-none touch-none cursor-grab active:cursor-grabbing "+(large?"h-[min(60dvh,600px)]":"h-[300px] sm:h-[365px]")} onPointerDown={begin} onPointerMove={move} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} onLostPointerCapture={()=>{drag.current=null}}>
+   <svg viewBox="0 0 700 420" aria-label="Interactive Sri Lanka dotted relief map. Use the orbit controls or drag to rotate and tilt." role="group" className={"block w-full select-none touch-none cursor-grab active:cursor-grabbing "+(large?"h-[min(60dvh,600px)]":"h-[300px] sm:h-[365px]")} onPointerDown={begin} onPointerMove={move} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} onLostPointerCapture={()=>{drag.current=null}}>
     <defs>
      <pattern id={id+"land"} width="5.6" height="5.6" patternUnits="userSpaceOnUse"><circle cx="2.8" cy="2.8" r="1.23" fill="#777780"/></pattern>
      <pattern id={id+"grid"} width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#b4b4bb" opacity=".25"/></pattern>
@@ -80,7 +80,7 @@ export default function LiveIntelligenceMap({directory,events,days,accountId,rol
      <g transform={transform}><path d={coastline} fill="#e9e9ec" stroke="#8d8d96" strokeWidth="1.2" strokeLinejoin="round"/><path d={coastline} fill={"url(#"+id+"land)"}/></g>
     </g>
     {buckets.map(bucket=>{const point=projectPoint(matrix,bucket.x,bucket.y),radius=Math.min(11,3.5+Math.sqrt(bucket.count)*1.2),chosen=bucket.name===active?.name;return <g key={bucket.name} data-map-marker="true" role="button" tabIndex={0} aria-label={bucket.name+", "+fmt(bucket.count)} aria-pressed={chosen} onClick={()=>setSelected(bucket.name)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(bucket.name);}}} className="cursor-pointer outline-none focus-visible:opacity-70">
-     <title>{bucket.name}: {fmt(bucket.count)}</title><circle cx={point.x} cy={point.y} r={radius+5} fill="#ff7900" opacity={chosen?.23:.12}/><circle cx={point.x} cy={point.y} r={radius} fill="#f97316" stroke="white" strokeWidth="1.6"/>{chosen&&<circle cx={point.x} cy={point.y} r={radius+8} fill="none" stroke="#b95400" strokeWidth="1.3" strokeDasharray="2 3"/>}
+     <title>{bucket.name}: {fmt(bucket.count)}</title><circle cx={point.x} cy={point.y} r={radius+5} fill="#ff7900" opacity={chosen ? .23 : .12}/><circle cx={point.x} cy={point.y} r={radius} fill="#f97316" stroke="white" strokeWidth="1.6"/>{chosen&&<circle cx={point.x} cy={point.y} r={radius+8} fill="none" stroke="#b95400" strokeWidth="1.3" strokeDasharray="2 3"/>}
     </g>})}
    </svg>
    {unavailable&&<div className="pointer-events-none absolute inset-x-3 bottom-4 mx-auto max-w-sm rounded-xl border border-[#e4e4e9] bg-white/95 px-3 py-2 text-center text-[11px] font-medium text-[#67676f] shadow-sm" role="status">{unavailable}</div>}
