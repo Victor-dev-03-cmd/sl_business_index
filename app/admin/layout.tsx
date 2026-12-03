@@ -16,7 +16,6 @@ import {
   Tags,
   ClipboardList,
   ShieldAlert,
-  HelpCircle,
   Star,
   CreditCard,
   Home,
@@ -93,7 +92,7 @@ export default function AdminLayout({
   }, [pathname]);
 
   const groupedMenuItems=adminSections.flatMap(section=>visibleMenuItems.filter(item=>section.items.includes(item.name)).sort((a,b)=>section.items.indexOf(a.name)-section.items.indexOf(b.name)).map((item,index)=>({...item,section:index===0?section.label:null})));
-  const activeItem=(href:string)=>href==="/"?pathname==="/":pathname===href||pathname.startsWith(href+"/");
+  const activeItem=(href:string)=>href==="/"?pathname==="/":pathname===href||Boolean(pathname?.startsWith(href+"/"));
   const searchResults=visibleMenuItems.filter(item=>item.name.toLowerCase().includes(search.trim().toLowerCase())).slice(0,8);
   const currentPage=visibleMenuItems.find(item=>activeItem(item.href))?.name??"Admin workspace";
   if (isLoading) {
@@ -173,21 +172,13 @@ export default function AdminLayout({
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#ededf1] space-y-2">
-          {sidebarOpen && (
-            <button className="flex items-center w-full px-4 py-3 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all text-[13px] font-bold">
-              <HelpCircle
-                className="h-[18px] w-[18px] mr-3"
-                strokeWidth={1.5}
-              />
-              Support Center
-            </button>
-          )}
+        <div className="shrink-0 border-t border-[#ededf1] p-2">
+          <Link href="/" prefetch={false} title="Visit public directory" className={"flex min-h-10 items-center rounded-lg px-2 text-xs font-medium text-[#67676f] hover:bg-[#f2f2f5] "+(sidebarOpen?"gap-2":"justify-center")}><Home size={17} strokeWidth={1.7}/>{sidebarOpen&&"Visit public directory"}</Link>
         </div>
       </aside>
 
       {/* ── Mobile Slide-in Drawer (lg:hidden) ───────────────────────────── */}
-      <div className="lg:hidden">
+      {mobileDrawerOpen&&<div className="lg:hidden">
         {/* Backdrop */}
         {mobileDrawerOpen && (
           <div
@@ -198,9 +189,7 @@ export default function AdminLayout({
 
         {/* Drawer Panel */}
         <div
-          className={`fixed top-0 left-0 h-full w-72 bg-white z-[70] shadow-2xl flex flex-col transition-transform duration-300 ${
-            mobileDrawerOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+          className="fixed top-0 left-0 h-full w-[min(300px,88vw)] bg-white z-[70] shadow-2xl flex flex-col" role="dialog" aria-label="Admin navigation"
         >
           {/* Drawer Header */}
           <div className="flex items-center h-16 px-4 border-b border-gray-200 shrink-0">
@@ -216,7 +205,7 @@ export default function AdminLayout({
               </span>
             </div>
             <button
-              onClick={() => setMobileDrawerOpen(false)}
+              onClick={() => setMobileDrawerOpen(false)} aria-label="Close navigation"
               className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500 shrink-0 ml-2"
             >
               <X className="h-5 w-5" strokeWidth={1.5} />
@@ -268,8 +257,8 @@ export default function AdminLayout({
           <div className="p-4 border-t border-gray-100 shrink-0">
             {user && (
               <div className="flex items-center gap-3 px-2 py-2">
-                <div className="h-8 w-8 rounded-full bg-brand-dark/10 flex items-center justify-center shrink-0">
-                  <span className="text-xs font-bold text-brand-dark">
+                <div className="h-8 w-8 rounded-full bg-[#fff0e5] flex items-center justify-center shrink-0">
+                  <span className="text-xs font-bold text-[#a94c00]">
                     {user.email?.charAt(0).toUpperCase() || "A"}
                   </span>
                 </div>
@@ -285,7 +274,7 @@ export default function AdminLayout({
             )}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* ── Main Content Area ─────────────────────────────────────────────── */}
       <div
@@ -298,8 +287,8 @@ export default function AdminLayout({
           <div className="h-full px-3 lg:px-5 flex items-center gap-2">
             {/* Mobile: hamburger button */}
             <button
-              onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-gray-50 text-gray-400 hover:text-brand-dark hover:bg-brand-blue/5 transition-all border border-transparent hover:border-brand-blue/10 mr-2 shrink-0"
+              onClick={() => setMobileDrawerOpen(true)} aria-label="Open navigation" aria-expanded={mobileDrawerOpen}
+              className="lg:hidden p-2 rounded-xl bg-gray-50 text-gray-400 hover:text-[#a94c00] hover:bg-[#fff0e5] transition-all border border-transparent hover:border-[#f4dfcc] mr-2 shrink-0"
               title="Open Menu"
             >
               <Menu className="h-5 w-5" strokeWidth={1.5} />
@@ -326,11 +315,11 @@ export default function AdminLayout({
             </div>
 
             {/* Desktop: centered search bar */}
-            <div className="flex-1 hidden lg:flex items-center justify-center gap-4">
-              <nav aria-label="Admin primary navigation" className="hidden xl:flex items-center gap-1">
+            <div className="min-w-0 flex-1 hidden lg:flex items-center justify-center gap-3">
+              <nav aria-label="Admin primary navigation" className="hidden 2xl:flex shrink-0 items-center gap-1">
               {visibleMenuItems.filter(item=>["Dashboard","Businesses","Verifications"].includes(item.name)).map(item=><Link key={item.href} href={item.href} prefetch={false} aria-current={activeItem(item.href)?"page":undefined} className={"inline-flex min-h-9 items-center gap-2 rounded-xl px-3 text-xs font-medium "+(activeItem(item.href)?"bg-[#fff0e5] text-[#a94c00]":"text-[#67676f] hover:bg-[#f7f7f9]")}><item.icon size={16} strokeWidth={1.7}/>{item.name==="Dashboard"?"Overview":item.name}</Link>)}
               </nav>
-              <div className="relative w-full max-w-[260px]">
+              <div className="relative min-w-0 w-full max-w-[260px]" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setSearchOpen(false);}}>
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#777780]" />
                 <input aria-label="Find an admin page" type="search" value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>{setSearch(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==="Escape")setSearchOpen(false);}} placeholder="Find a workspace…" className="w-full min-h-10 rounded-xl border border-[#e9e9ee] bg-white pl-9 pr-3 text-xs outline-none focus:border-[#ff7900]"/>
                 {searchOpen&&search.trim()&&<div className="absolute top-full z-50 mt-2 w-full rounded-xl border border-[#e9e9ee] bg-white p-1.5 shadow-lg">{searchResults.length?searchResults.map(item=><Link key={item.href} href={item.href} prefetch={false} onClick={()=>{setSearchOpen(false);setSearch("");}} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-[#fff0e5]"><item.icon size={15}/>{item.name}</Link>):<p className="p-3 text-xs text-[#777780]">No matching workspace.</p>}</div>}
@@ -338,7 +327,7 @@ export default function AdminLayout({
             </div>
 
             {/* Right-side actions */}
-            <div className="flex items-center space-x-2 md:space-x-4 ml-3 md:ml-4 shrink-0">
+            <div className="flex items-center gap-2 ml-1 lg:gap-3 shrink-0">
               <div className="hidden sm:block">
                 <LiveCounter />
               </div>
