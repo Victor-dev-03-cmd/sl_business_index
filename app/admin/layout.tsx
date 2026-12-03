@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, startTransition } from "react";
+import React, { useState, useEffect, startTransition, Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -53,6 +53,12 @@ const adminMenuItems = [
   { name: "Site Settings", href: "/admin/settings", icon: Settings },
 ];
 
+const adminSections = [
+ {label:"Workspace",items:["Home","Dashboard","Analytics"]},
+ {label:"Directory operations",items:["Businesses","Requests","Verifications","Categories","Featured","QR Generator","Link QR"]},
+ {label:"Community & growth",items:["Users","Audience Network","Business News","Review Approvals","Moderation","Testimonials"]},
+ {label:"Administration",items:["Billing","Site Settings"]},
+];
 const mobileQuickNav = [
   { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { name: "Businesses", href: "/admin/businesses", icon: Building2 },
@@ -68,7 +74,8 @@ export default function AdminLayout({
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [search,setSearch]=useState("");
+  const [searchOpen,setSearchOpen]=useState(false);
   const { data: user, isLoading } = useUser();
   // Menu visibility is a convenience, not authorization: the newsroom's
   // server page and database RLS independently verify the protected admin role.
@@ -76,16 +83,19 @@ export default function AdminLayout({
   const officialEditor = user?.role === "admin" || user?.role === "ceo";
   const visibleMenuItems = adminMenuItems.filter(item => !["/admin/business-news","/admin/audience-network"].includes(item.href) || officialEditor);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     startTransition(() => {
       setMobileDrawerOpen(false);
+      setSearchOpen(false);
+      setSearch("");
     });
   }, [pathname]);
 
+  const groupedMenuItems=adminSections.flatMap(section=>visibleMenuItems.filter(item=>section.items.includes(item.name)).sort((a,b)=>section.items.indexOf(a.name)-section.items.indexOf(b.name)).map((item,index)=>({...item,section:index===0?section.label:null})));
+  const activeItem=(href:string)=>href==="/"?pathname==="/":pathname===href||pathname.startsWith(href+"/");
+  const searchResults=visibleMenuItems.filter(item=>item.name.toLowerCase().includes(search.trim().toLowerCase())).slice(0,8);
+  const currentPage=visibleMenuItems.find(item=>activeItem(item.href))?.name??"Admin workspace";
   if (isLoading) {
     return (
       <div className="flex h-[100dvh] items-center justify-center bg-white">
@@ -95,71 +105,75 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex h-[100dvh] bg-gray-50/50 transition-colors duration-300 overflow-hidden">
+    <div data-admin-portal="professional" className="flex h-[100dvh] bg-[#fafafa] text-[#202024] overflow-hidden">
       {/* ── Desktop Sidebar (hidden on mobile, visible md+) ───────────────── */}
       <aside
         className={`${
-          sidebarOpen ? "w-64" : "w-20"
-        } fixed inset-y-0 left-0 z-50 bg-white border-r border-gray-300 transition-all duration-300 ease-in-out hidden md:flex flex-col`}
+          sidebarOpen ? "w-[226px]" : "w-[70px]"
+        } fixed inset-y-0 left-0 z-50 bg-[#fcfcfd] border-r border-[#ededf1] transition-[width] duration-150 motion-reduce:transition-none hidden lg:flex flex-col`}
       >
-        <div className="flex items-center h-20 px-6 border-b border-gray-300">
-          <div className="mr-3 h-10 w-10 shrink-0">
-            <img src="/slbi-mark.svg" alt="SL Business Index" className="h-10 w-10 object-contain" />
+        <div className={"flex items-center h-16 shrink-0 border-b border-[#ededf1] "+(sidebarOpen?"px-4":"justify-center")}>
+          <div className={"h-9 w-9 shrink-0 "+(sidebarOpen?"mr-3":"")}>
+            <img src="/slbi-mark.svg" alt="SL Business Index" className="h-9 w-9 object-contain" />
           </div>
           {sidebarOpen && (
             <div className="flex flex-col">
-              <span className="font-bold text-gray-900 text-sm tracking-tight uppercase">
-                SL business
+              <span className="font-semibold text-[#202024] text-xs tracking-tight">
+                SL Business Index
               </span>
-              <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
-                Admin Panel
+              <span className="text-[10px] font-medium text-[#777780] tracking-widest uppercase">
+                Admin portal
               </span>
             </div>
           )}
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-          {visibleMenuItems.map((item) => {
-            const isActive = pathname === item.href;
+        <nav aria-label="Admin workspace navigation" className="min-h-0 flex-1 px-2 py-3 space-y-1 overflow-y-auto">
+          {groupedMenuItems.map((item) => {
+            const isActive = activeItem(item.href);
             const Icon = item.icon;
             return (
+              <Fragment key={item.name}>
+                {item.section&&<div className={sidebarOpen?"px-2 pt-3 pb-1 text-[10px] font-medium uppercase tracking-[.11em] text-[#85858c]":"mx-2 my-2 border-t border-[#ededf1]"}>{sidebarOpen?item.section:null}</div>}
               <Link
+                aria-current={isActive?"page":undefined} title={item.name}
                 key={item.name}
                 href={item.href} prefetch={false}
-                className={`flex items-center px-4 py-3 rounded transition-all duration-200 group relative ${
+                className={`flex min-h-9 items-center px-2.5 py-2 rounded-lg transition-colors duration-150 group relative ${
                   isActive
-                    ? "bg-brand-dark text-white shadow-lg shadow-brand-dark/10"
-                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                    ? "bg-[#fff0e5] text-[#a94c00]"
+                    : "text-[#67676f] hover:bg-[#f2f2f5] hover:text-[#202024]"
                 }`}
               >
                 <Icon
                   className={`h-[18px] w-[18px] shrink-0 transition-colors ${
                     isActive
-                      ? "text-white"
-                      : "text-gray-400 group-hover:text-brand-dark"
+                      ? "text-[#b65b08]"
+                      : "text-[#85858c] group-hover:text-[#a94c00]"
                   }`}
                   strokeWidth={isActive ? 2 : 1.5}
                 />
                 {sidebarOpen && (
                   <span
-                    className={`ml-3 text-[13px] font-bold tracking-tight ${
+                    className={`ml-2.5 text-[12px] font-medium tracking-tight ${
                       isActive
-                        ? "text-white"
-                        : "text-gray-500 group-hover:text-gray-900"
+                        ? "text-[#a94c00]"
+                        : "text-[#67676f] group-hover:text-[#202024]"
                     }`}
                   >
                     {item.name}
                   </span>
                 )}
                 {isActive && !sidebarOpen && (
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-brand-dark rounded-l-full" />
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#ff7900] rounded-l-full" />
                 )}
               </Link>
+              </Fragment>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-100 space-y-2">
+        <div className="p-3 border-t border-[#ededf1] space-y-2">
           {sidebarOpen && (
             <button className="flex items-center w-full px-4 py-3 text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all text-[13px] font-bold">
               <HelpCircle
@@ -172,8 +186,8 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      {/* ── Mobile Slide-in Drawer (md:hidden) ───────────────────────────── */}
-      <div className="md:hidden">
+      {/* ── Mobile Slide-in Drawer (lg:hidden) ───────────────────────────── */}
+      <div className="lg:hidden">
         {/* Backdrop */}
         {mobileDrawerOpen && (
           <div
@@ -198,7 +212,7 @@ export default function AdminLayout({
                 SL Business
               </span>
               <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
-                Admin Panel
+                Admin portal
               </span>
             </div>
             <button
@@ -210,38 +224,42 @@ export default function AdminLayout({
           </div>
 
           {/* Drawer Nav */}
-          <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-            {visibleMenuItems.map((item) => {
-              const isActive = pathname === item.href;
+          <nav aria-label="Admin mobile navigation" className="min-h-0 flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+            {groupedMenuItems.map((item) => {
+              const isActive = activeItem(item.href);
               const Icon = item.icon;
               return (
+                <Fragment key={item.name}>
+                {item.section&&<div className="px-2 pt-3 pb-1 text-[10px] font-medium uppercase tracking-[.11em] text-[#85858c]">{item.section}</div>}
                 <Link
+                  aria-current={isActive?"page":undefined}
                   key={item.name}
                   href={item.href} prefetch={false}
-                  className={`flex items-center px-4 py-3 rounded transition-all duration-200 group relative ${
+                  className={`flex min-h-9 items-center px-2.5 py-2 rounded-lg transition-colors duration-150 group relative ${
                     isActive
-                      ? "bg-brand-dark text-white shadow-lg shadow-brand-dark/10"
-                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                      ? "bg-[#fff0e5] text-[#a94c00]"
+                      : "text-[#67676f] hover:bg-[#f2f2f5] hover:text-[#202024]"
                   }`}
                 >
                   <Icon
                     className={`h-[18px] w-[18px] shrink-0 transition-colors ${
                       isActive
-                        ? "text-white"
-                        : "text-gray-400 group-hover:text-brand-dark"
+                        ? "text-[#b65b08]"
+                        : "text-[#85858c] group-hover:text-[#a94c00]"
                     }`}
                     strokeWidth={isActive ? 2 : 1.5}
                   />
                   <span
-                    className={`ml-3 text-[13px] font-bold tracking-tight ${
+                    className={`ml-2.5 text-[12px] font-medium tracking-tight ${
                       isActive
-                        ? "text-white"
-                        : "text-gray-500 group-hover:text-gray-900"
+                        ? "text-[#a94c00]"
+                        : "text-[#67676f] group-hover:text-[#202024]"
                     }`}
                   >
                     {item.name}
                   </span>
                 </Link>
+                </Fragment>
               );
             })}
           </nav>
@@ -272,16 +290,16 @@ export default function AdminLayout({
       {/* ── Main Content Area ─────────────────────────────────────────────── */}
       <div
         className={`flex-1 flex flex-col ${
-          mounted && sidebarOpen ? "md:ml-64" : mounted && !sidebarOpen ? "md:ml-20" : ""
-        } transition-all duration-300 min-w-0`}
+          sidebarOpen ? "lg:ml-[226px]" : "lg:ml-[70px]"
+        } transition-[margin] duration-150 motion-reduce:transition-none min-w-0 min-h-0`}
       >
         {/* ── Topbar ── */}
-        <header className="h-16 md:h-20 bg-white/80 backdrop-blur-md border-b border-gray-300 sticky top-0 z-40 transition-colors duration-300">
-          <div className="h-full px-3 md:px-8 flex items-center">
+        <header className="h-16 shrink-0 bg-white border-b border-[#ededf1] sticky top-0 z-40">
+          <div className="h-full px-3 lg:px-5 flex items-center gap-2">
             {/* Mobile: hamburger button */}
             <button
               onClick={() => setMobileDrawerOpen(true)}
-              className="md:hidden p-2 rounded-xl bg-gray-50 text-gray-400 hover:text-brand-dark hover:bg-brand-blue/5 transition-all border border-transparent hover:border-brand-blue/10 mr-2 shrink-0"
+              className="lg:hidden p-2 rounded-xl bg-gray-50 text-gray-400 hover:text-brand-dark hover:bg-brand-blue/5 transition-all border border-transparent hover:border-brand-blue/10 mr-2 shrink-0"
               title="Open Menu"
             >
               <Menu className="h-5 w-5" strokeWidth={1.5} />
@@ -290,7 +308,7 @@ export default function AdminLayout({
             {/* Desktop: sidebar collapse toggle */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hidden md:flex items-center justify-center p-2.5 rounded-xl bg-gray-50 text-gray-400 hover:text-brand-dark hover:bg-brand-blue/5 transition-all border border-transparent hover:border-brand-blue/10 mr-4 shrink-0"
+              className="hidden lg:flex items-center justify-center p-2.5 rounded-xl bg-gray-50 text-gray-400 hover:text-brand-dark hover:bg-brand-blue/5 transition-all border border-transparent hover:border-brand-blue/10 mr-4 shrink-0"
               title={sidebarOpen ? "Collapse Sidebar" : "Expand Sidebar"}
             >
               {sidebarOpen ? (
@@ -301,21 +319,21 @@ export default function AdminLayout({
             </button>
 
             {/* Mobile: centered "Admin" title */}
-            <div className="flex-1 flex justify-center md:hidden overflow-hidden">
+            <div className="flex-1 flex justify-center lg:hidden overflow-hidden">
               <span className="font-bold text-gray-900 text-xs sm:text-sm tracking-tight uppercase truncate px-1">
-                Admin Panel
+                {currentPage}
               </span>
             </div>
 
             {/* Desktop: centered search bar */}
-            <div className="flex-1 hidden md:flex justify-center">
-              <div className="relative w-full max-w-md group">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-brand-blue transition-colors" />
-                <input
-                  type="text"
-                  placeholder="Search analytics, users, businesses..."
-                  className="w-full pl-10 pr-4 py-2 bg-gray-100/50 border-gray-300 focus:bg-white border focus:border-brand-blue/30 rounded-[6px] text-sm outline-none transition-all placeholder:text-gray-400"
-                />
+            <div className="flex-1 hidden lg:flex items-center justify-center gap-4">
+              <nav aria-label="Admin primary navigation" className="hidden xl:flex items-center gap-1">
+              {visibleMenuItems.filter(item=>["Dashboard","Businesses","Verifications"].includes(item.name)).map(item=><Link key={item.href} href={item.href} prefetch={false} aria-current={activeItem(item.href)?"page":undefined} className={"inline-flex min-h-9 items-center gap-2 rounded-xl px-3 text-xs font-medium "+(activeItem(item.href)?"bg-[#fff0e5] text-[#a94c00]":"text-[#67676f] hover:bg-[#f7f7f9]")}><item.icon size={16} strokeWidth={1.7}/>{item.name==="Dashboard"?"Overview":item.name}</Link>)}
+              </nav>
+              <div className="relative w-full max-w-[260px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#777780]" />
+                <input aria-label="Find an admin page" type="search" value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>{setSearch(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==="Escape")setSearchOpen(false);}} placeholder="Find a workspace…" className="w-full min-h-10 rounded-xl border border-[#e9e9ee] bg-white pl-9 pr-3 text-xs outline-none focus:border-[#ff7900]"/>
+                {searchOpen&&search.trim()&&<div className="absolute top-full z-50 mt-2 w-full rounded-xl border border-[#e9e9ee] bg-white p-1.5 shadow-lg">{searchResults.length?searchResults.map(item=><Link key={item.href} href={item.href} prefetch={false} onClick={()=>{setSearchOpen(false);setSearch("");}} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-[#fff0e5]"><item.icon size={15}/>{item.name}</Link>):<p className="p-3 text-xs text-[#777780]">No matching workspace.</p>}</div>}
               </div>
             </div>
 
@@ -332,23 +350,23 @@ export default function AdminLayout({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto pb-16 md:pb-0"><div key={user?.id||'guest'}>{children}</div></main>
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-16 lg:pb-0"><div key={user?.id||'guest'}>{children}</div></main>
       </div>
 
-      {/* ── Mobile Bottom Quick-Nav Bar (md:hidden) ───────────────────────── */}
+      {/* ── Mobile Bottom Quick-Nav Bar (lg:hidden) ───────────────────────── */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 flex items-stretch h-16"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#ededf1] flex items-stretch h-16"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {mobileQuickNav.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = activeItem(item.href);
           const Icon = item.icon;
           return (
             <Link
               key={item.name}
               href={item.href} prefetch={false}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                isActive ? "text-brand-dark" : "text-gray-400"
+                isActive ? "text-[#b65b08]" : "text-[#777780]"
               }`}
             >
               <Icon
